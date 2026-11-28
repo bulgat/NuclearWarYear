@@ -8,42 +8,60 @@ namespace Assets.Scripts.Model
     public class BindLider
     {
         public BindLider() { }
+
         public List<CountryLider> GetBindLider(
-            List<CityModel> TownList, 
+            List<CityModel> TownList,
             int CountYear,
-            List<GameObject> countryLiderPropagandaBuildingList) 
+            List<GameObject> countryLiderPropagandaBuildingList)
         {
 
-            List<CountryLider>  CountryLiderList = new List<CountryLider>();
-            CountryLiderList.Add(new CountryLider(false, new List<Incident>()
+            List<CountryLider> CountryLiderList = new List<CountryLider>();
+            CountryLiderList.Add(new CountryLider(
+                false, 
+                new List<Incident>()
         { new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Missle),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber)
         },
-            countryLiderPropagandaBuildingList[0], TownList, GlobalParam.ParamLiderList[0], 1));
-            CountryLiderList.Add(new CountryLider(false, new List<Incident>()
+            countryLiderPropagandaBuildingList[0], 
+            TownList, 
+            //GlobalParam.ParamLiderList[0],
+            1));
+
+            CountryLiderList.Add(new CountryLider(false, 
+                new List<Incident>()
         {
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Missle),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber)
-        }, countryLiderPropagandaBuildingList[1], TownList, GlobalParam.ParamLiderList[1], 2));
-            CountryLiderList.Add(new CountryLider(false, new List<Incident>() {
+        }, countryLiderPropagandaBuildingList[1], 
+                TownList, 
+                //GlobalParam.ParamLiderList[1],
+                2));
+
+            CountryLiderList.Add(new CountryLider(false,
+                new List<Incident>() {
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Missle),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber)
-        }, countryLiderPropagandaBuildingList[2], TownList, GlobalParam.ParamLiderList[2], 3));
-            
+        }, countryLiderPropagandaBuildingList[2], 
+                TownList, 
+                //GlobalParam.ParamLiderList[2], 
+                3));
 
-                CountryLiderList.Add(new CountryLider(false, 
-                    new List<Incident>() { 
+
+            CountryLiderList.Add(new CountryLider(false,
+                new List<Incident>() {
                     new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Missle),
-                new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber) }, 
-                    countryLiderPropagandaBuildingList[3], 
-                    TownList, 
-                    GlobalParam.ParamLiderList[3], 4));
-            
+                new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber) },
+                countryLiderPropagandaBuildingList[3],
+                TownList,
+                //GlobalParam.ParamLiderList[3], 
+                4));
 
-            CountryLiderList.Add(new CountryLider(true, 
+
+            CountryLiderList.Add(new CountryLider(true,
                 new List<Incident>() { new DictionaryEssence().BuildIncident(
-                GlobalParam.TypeEvent.Missle,CountYear),
-                
+                GlobalParam.TypeEvent.Missle,
+                CountYear),
+
             new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.HeavyMissle, CountYear),
             new DictionaryEssence().GetIncident (GlobalParam.TypeEvent.Bomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
@@ -51,7 +69,9 @@ namespace Assets.Scripts.Model
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence)
                 },
                 countryLiderPropagandaBuildingList[4],
-                TownList, GlobalParam.ParamLiderList[4], 5));
+                TownList, 
+                //GlobalParam.ParamLiderList[4], 
+                5));
 
 
 

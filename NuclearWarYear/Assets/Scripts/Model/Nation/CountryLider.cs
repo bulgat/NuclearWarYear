@@ -11,6 +11,7 @@ using static Assets.Scripts.Model.param.GlobalParam;
 [System.Serializable]
 public class CountryLider
 {
+    public int Id { get; private set; }
     public int FlagId;
     public int ViewIdImageFlag;
     [SerializeField]
@@ -39,9 +40,12 @@ public class CountryLider
         List<Incident> missleList,
         GameObject PropagandaBuild,
         List<CityModel> TownList,
-        ScenarioLider scenarioLider,
+        //ScenarioLider scenarioLider,
         int CountryId)
     {
+        this.Id = CountryId;
+        ScenarioLider scenarioLider = GlobalParam.ParamLiderList.FirstOrDefault(l => l.Id == CountryId);
+
         this.FlagId = scenarioLider.FlagId;
         this.Player = player;
         this.WeaponList = missleList;
@@ -80,7 +84,7 @@ public class CountryLider
         return this.EventTotalTurn;
     }
 
-    public int GetMood(int FlagId)
+    public int GetMood()
     {
         return _RelationFeind.GetMood(FlagId);
     }

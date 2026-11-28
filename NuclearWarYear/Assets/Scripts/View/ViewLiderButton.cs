@@ -5,6 +5,8 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using Assets.Scripts.View;
 using System.Linq;
+using Assets.Scripts.Model.scenario;
+using Assets.Scripts.Model.param;
 
 public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
 {
@@ -14,6 +16,9 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
     List<Sprite> IconCardList;
     MainModel _mainModel;
     public CountryLider Lider;
+    ScenarioLider _scenarioLider;
+    Image[] _allImage_ar;
+
     public void Init(
         List<Sprite> liderImageList,
         List<Sprite> flagImageList,
@@ -28,7 +33,26 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
         this.Lider = Lider;
         this.IconCircleReadyList = iconCircleReadyList;
         this.IconCardList = iconCardList;
+        _allImage_ar = GetComponentsInChildren<Image>();
     }
+    public void InitPierce(
+        List<Sprite> liderImageList,
+        List<Sprite> flagImageList,
+        ScenarioLider scenarioLider)
+    {
+        this.LiderImageList = liderImageList;
+        this.FlagImageList = flagImageList;
+        _scenarioLider = scenarioLider;
+        _allImage_ar = GetComponentsInChildren<Image>();
+    }
+    public void LiderPierce()
+    {
+        
+        RenderFlag(_scenarioLider.FlagId-1);
+        RenderLider(0, _scenarioLider.Id);
+        RenderName(_scenarioLider.Name);
+    }
+
     public void ButtonLiderFrame(CountryLider lider)
     {
         if (lider.GetDead())
@@ -37,19 +61,19 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
             return;
         }
 
-        var allImage_ar = GetComponentsInChildren<Image>();
+        
 
 
-        var LiderImage_1 = allImage_ar[2].GetComponent<Image>();
-        var flagImage = allImage_ar[3].GetComponent<Image>();
-        var circleReady = allImage_ar[5].GetComponent<Image>();
+        
+        
+        var circleReady = _allImage_ar[5].GetComponent<Image>();
 
 
         CountryLider countryLider = _mainModel.CountryLiderList.FirstOrDefault(a=>a.FlagId == lider.FlagId);
         
-        int moodLider = countryLider.GetMood(lider.FlagId);
+        int moodLider = countryLider.GetMood();
         
-        var imageMood = 0;
+        int imageMood = 0;
         if (moodLider > 90)
         {
             imageMood = 2;
@@ -63,8 +87,11 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
             imageMood = 7;
         }
 
-        LiderImage_1.sprite = LiderImageList[new ViewLiderHelper().GetNumberSpriteLider(countryLider.FlagId-1, imageMood)];
-        flagImage.sprite = FlagImageList[countryLider.GetIndexLider()];
+        
+        RenderLider(imageMood, countryLider.Id);
+
+
+        RenderFlag(countryLider.GetIndexLider());
         circleReady.enabled = false;
 
 
@@ -89,10 +116,10 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
             }
         }
 
-        GetComponentInChildren<UnityEngine.UI.Text>().text = this.Lider.Name +
-            " (" + this.Lider.GetAllOwnPopulation() + ")";
-        
-        
+        RenderName(this.Lider.Name +  " (" + this.Lider.GetAllOwnPopulation() + ")");
+
+
+
 
         if (this.IconCardList != null)
         {
@@ -100,6 +127,22 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
             imageEvent.sprite = this.IconCardList[countryLider.GetEventTotalTurn().IdEvent];
         }
     }
+    private void RenderFlag(int index)
+    {
+        var flagImage = _allImage_ar[3].GetComponent<Image>();
+        flagImage.sprite = FlagImageList[index];
+    }
+    private void RenderLider(int moodLider, int id)
+    {
+        Debug.Log("0681 DE     GetTarget    = "+(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == id).GraphicId));
+        var LiderImage_1 = _allImage_ar[2].GetComponent<Image>();
+        LiderImage_1.sprite = LiderImageList[new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a=>a.Id==id).GraphicId, moodLider)];
+    }
+    private void RenderName(string name)
+    {
+        GetComponentInChildren<UnityEngine.UI.Text>().text = name;
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         

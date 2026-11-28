@@ -175,7 +175,7 @@ public class MainModel
 
 
 		MainStackCommandLiderList.AddRange(сommandLiderList);
-        Debug.Log("0681 DEAD  untYear "+ _preparedTurnPlayer .EnergyCard+ " GetTargetBom   = " + commandLider.IncidentCommand.Cost);
+        
         _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
     }
 	public void SetBuildingPlayer(CountryLider countryLider) {
@@ -440,7 +440,7 @@ public class MainModel
 	}
 	public void RefreshPreparedTurnPlayer()
 	{
-        Debug.Log("0610   CommandIncident   Count  = "+ this.CurrenPlayer.EnergyCard);
+        
         _preparedTurnPlayer = new PreparedTurnPlayer(this.CurrenPlayer.EnergyCard);
 
 	}

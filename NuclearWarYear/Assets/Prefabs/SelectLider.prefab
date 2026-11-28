@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 764120668298322620}
   - component: {fileID: 1294621977669316638}
   - component: {fileID: 449400821998662803}
+  - component: {fileID: 7244484636864796222}
   m_Layer: 5
   m_Name: SelectLider
   m_TagString: Untagged
@@ -77,6 +78,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7244484636864796222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3348158431030190694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0046c0a479a52c34eb3053b8e12ced7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  toggle: {fileID: 6273818687734590492}
 --- !u!1 &4580856454426594346
 GameObject:
   m_ObjectHideFlags: 0
@@ -155,7 +169,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Toggle
+  m_Text: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C"
 --- !u!1 &4998639560976550322
 GameObject:
   m_ObjectHideFlags: 0

@@ -451,6 +451,7 @@
 "Assets/Scripts/View/MenuVictory.cs"
 "Assets/Scripts/View/messageModal/ViewResourceMethod.cs"
 "Assets/Scripts/View/SearchTownObject.cs"
+"Assets/Scripts/View/selectLiderScene/SelectLiderOne.cs"
 "Assets/Scripts/View/selectLiderScene/SelectLiderScene.cs"
 "Assets/Scripts/View/StateCentral/ViewAttackBomber.cs"
 "Assets/Scripts/View/StateCentral/ViewMoveDeflectors.cs"
