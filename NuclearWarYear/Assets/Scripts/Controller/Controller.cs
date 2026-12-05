@@ -17,9 +17,9 @@ public class Controller
     {
         _mainModel.SetLiderTargetPlayer(FlagId);
     }
-    public void Defence(CountryLider FlagId)
+    public void Defence(CountryLider FlagId, GlobalParam.TypeEvent nameEvent)
     {
-        _mainModel.SetDefencePlayer(FlagId);
+        _mainModel.SetDefencePlayer(FlagId, nameEvent);
     }
 
     public void Building(CountryLider FlagId)

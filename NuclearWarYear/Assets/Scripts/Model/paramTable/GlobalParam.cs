@@ -14,6 +14,24 @@ namespace Assets.Scripts.Model.param
         public static bool TestMode = false;
         public static int StartTurnIdImage = 18;
         public static int StartTurnIdFlag = 5;
+        // Количество слотов ИИ-лидеров (без лидера игрока)
+        public static int MaxAiLider = 4;
+        // id первого лидера-страны
+        public static int MinLiderId = 1;
+        // id лидера игрока - он всегда остается неизменным и не может быть убит
+        public static int PlayerLiderId = 5;
+        public static List<Incident> PlayerStartKitList = new List<Incident>() {
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Missle),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyMissle),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Defence),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence)//,
+            //new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Grain),
+            //new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Metal),
+            //new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Peace)
+
+        };
 
         public static List<TypeEvent> GroupDefenceList = new List<TypeEvent>()
         {

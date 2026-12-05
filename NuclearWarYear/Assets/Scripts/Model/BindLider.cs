@@ -9,12 +9,7 @@ namespace Assets.Scripts.Model
     {
         public BindLider() { }
 
-        // Количество слотов ИИ-лидеров (без лидера игрока)
-        private const int MaxAiLider = 4;
-        // id первого лидера-страны
-        private const int MinLiderId = 1;
-        // id лидера игрока - он всегда остается неизменным и не может быть убит
-        private const int PlayerLiderId = 5;
+
 
         public List<CountryLider> GetBindLider(
             List<CityModel> TownList,
@@ -35,9 +30,9 @@ namespace Assets.Scripts.Model
 
             // ИИ-лидеры строятся в фиксированном порядке (id = номер слота + 1),
             // чтобы порядок списка соответствовал FlagId (CountryLiderList[FlagId - 1]).
-            for (int i = 0; i < MaxAiLider; i++)
+            for (int i = 0; i < GlobalParam.MaxAiLider; i++)
             {
-                int liderId = MinLiderId + i;
+                int liderId = GlobalParam.MinLiderId + i;
 
                 CountryLider lider = new CountryLider(
                     false,
@@ -64,19 +59,11 @@ namespace Assets.Scripts.Model
 
             // Лидер игрока всегда остается неизменным
             CountryLiderList.Add(new CountryLider(true,
-                new List<Incident>() { new DictionaryEssence().BuildIncident(
-                GlobalParam.TypeEvent.Missle,
-                CountYear),
+                GlobalParam.PlayerStartKitList,
 
-            new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.HeavyMissle, CountYear),
-            new DictionaryEssence().GetIncident (GlobalParam.TypeEvent.Bomber),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Defence),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence)
-                },
-                countryLiderPropagandaBuildingList[MaxAiLider],
+                countryLiderPropagandaBuildingList[GlobalParam.MaxAiLider],
                 TownList,
-                PlayerLiderId));
+                GlobalParam.PlayerLiderId));
 
             return CountryLiderList;
         }

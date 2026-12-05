@@ -22,6 +22,10 @@ public class CommandLider
     List<GlobalParam.TypeEvent> VisibleList;
     public CountryLider Lider { get; private set; }
     private int _year;
+    // Имя карты из руки, разыгранной этой командой. Может отличаться от имени команды:
+    // защитные карты Grain/Metal/Peace механически выполняются как Defence,
+    // но расходоваться должна именно разыгранная карта.
+    private GlobalParam.TypeEvent? _playedCardName;
     public CommandLider(
         GlobalParam.TypeEvent nameCommand,
         CountryLider liderFiend,
@@ -100,6 +104,20 @@ public class CommandLider
     public GlobalParam.TypeEvent GetNameCommand()
     {
         return IncidentCommand.Name;
+    }
+
+    /// <summary>
+    /// Имя карты, которая должна быть израсходована из руки лидера за эту команду.
+    /// По умолчанию совпадает с именем команды. Для защитных карт (Grain/Metal/Peace),
+    /// которые выполняются как Defence, здесь хранится именно разыгранная карта.
+    /// </summary>
+    public GlobalParam.TypeEvent GetPlayedCardName()
+    {
+        return _playedCardName ?? IncidentCommand.Name;
+    }
+    public void SetPlayedCardName(GlobalParam.TypeEvent name)
+    {
+        _playedCardName = name;
     }
 
     public bool GetDefence()

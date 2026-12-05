@@ -213,7 +213,7 @@ public class MainModel
 		_preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
 
     }
-	public void SetDefencePlayer(CountryLider country) {
+	public void SetDefencePlayer(CountryLider country, TypeEvent nameEvent) {
 		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
 
 		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
@@ -222,9 +222,12 @@ public class MainModel
 		CommandLider commandLider = new CommandLider(
 			GlobalParam.TypeEvent.Defence,
 			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
-            GetFutureYear(),
+		          GetFutureYear(),
 			new TargetCityModel(enemyTownCity, myCity, countryLider.FiendLider),
-            countryLider);
+		          countryLider);
+		// Разыгранная защитная карта (Grain/Metal/Peace/HeavyDefence) должна быть израсходована,
+		// хотя команда механически выполняется как Defence.
+		commandLider.SetPlayedCardName(nameEvent);
 		ResetActionCheckVictory();
 
 		CommandLider commandLiderFortune = new CreateFortune().FortuneEvent(
@@ -434,7 +437,7 @@ public class MainModel
 
             foreach (CommandLider commandLider in GetCommandLiderList(_gameParam.CountYear, lider))
             {
-					lider.RemoveWeapon(commandLider.IncidentCommand.Name);
+     lider.RemoveWeapon(commandLider.GetPlayedCardName());
             }
 			lider.TurnRefresh();
         }

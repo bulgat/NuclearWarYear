@@ -556,7 +556,7 @@ public class MenuScript : MonoBehaviour
         if (new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupDefenceList, cardAction))
         {
             
-            _controller.Defence(_mainModel.GetCurrenFlagPlayer());
+            _controller.Defence(_mainModel.GetCurrenFlagPlayer(), cardAction.GetName());
 
         }
         if (cardAction.GetName() == GlobalParam.TypeEvent.Propaganda)
