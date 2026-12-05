@@ -71,8 +71,10 @@ namespace Assets.Scripts.Model.param
         /// <summary>
         /// Список id лидеров, выбранных игроком в сцене SelectLiderScene.
         /// Используется при построении модели (MainModel/BindLider) в игровой сцене.
+        /// null означает, что выбор не задавался (например, запуск игровой сцены напрямую) -
+        /// тогда сохраняется поведение по умолчанию (все лидеры живы).
         /// </summary>
-        public static List<int> SelectLiderIdList = new List<int>();
+        public static List<int> SelectLiderIdList = null;
 
         public static List<ScenarioLider> ParamLiderList = new List<ScenarioLider>()
         {

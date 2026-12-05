@@ -9,13 +9,12 @@ namespace Assets.Scripts.Model
     {
         public BindLider() { }
 
-        // Максимальное число ИИ-лидеров (без лидера игрока)
+        // Количество слотов ИИ-лидеров (без лидера игрока)
         private const int MaxAiLider = 4;
-        // id лидера игрока - он всегда остается неизменным
-        private const int PlayerLiderId = 5;
-        // Допустимый диапазон id лидеров, для которых существуют города
+        // id первого лидера-страны
         private const int MinLiderId = 1;
-        private const int MaxLiderId = 5;
+        // id лидера игрока - он всегда остается неизменным и не может быть убит
+        private const int PlayerLiderId = 5;
 
         public List<CountryLider> GetBindLider(
             List<CityModel> TownList,
@@ -34,12 +33,13 @@ namespace Assets.Scripts.Model
 
             List<CountryLider> CountryLiderList = new List<CountryLider>();
 
-            // id ИИ-лидеров, выбранных в SelectLiderScene (с дополнением до MaxAiLider по умолчанию)
-            List<int> aiLiderIdList = BuildAiLiderIdList(selectLiderIdList);
-
-            for (int i = 0; i < aiLiderIdList.Count; i++)
+            // ИИ-лидеры строятся в фиксированном порядке (id = номер слота + 1),
+            // чтобы порядок списка соответствовал FlagId (CountryLiderList[FlagId - 1]).
+            for (int i = 0; i < MaxAiLider; i++)
             {
-                CountryLiderList.Add(new CountryLider(
+                int liderId = MinLiderId + i;
+
+                CountryLider lider = new CountryLider(
                     false,
                     new List<Incident>()
                     {
@@ -48,7 +48,16 @@ namespace Assets.Scripts.Model
                     },
                     countryLiderPropagandaBuildingList[i],
                     TownList,
-                    aiLiderIdList[i]));
+                    liderId);
+
+                // Лидер, которого игрок не выбрал, считается убитым.
+                // Если выбор не задавался (selectLiderIdList == null) - сохраняем поведение по умолчанию.
+                if (selectLiderIdList != null && !selectLiderIdList.Contains(liderId))
+                {
+                    lider.SetDead();
+                }
+
+                CountryLiderList.Add(lider);
             }
 
             // Лидер игрока всегда остается неизменным
@@ -68,39 +77,6 @@ namespace Assets.Scripts.Model
                 PlayerLiderId));
 
             return CountryLiderList;
-        }
-
-        /// <summary>
-        /// Формирует список id ИИ-лидеров из выбора игрока.
-        /// Лидер игрока исключается, дубликаты и недопустимые id отбрасываются,
-        /// при нехватке лидеров список дополняется значениями по умолчанию.
-        /// </summary>
-        private List<int> BuildAiLiderIdList(List<int> selectLiderIdList)
-        {
-            List<int> aiLiderIdList = new List<int>();
-
-            if (selectLiderIdList != null)
-            {
-                foreach (int id in selectLiderIdList)
-                {
-                    if (aiLiderIdList.Count >= MaxAiLider) break;
-                    if (id == PlayerLiderId) continue;               // лидер игрока не трогается
-                    if (id < MinLiderId || id > MaxLiderId) continue; // нет городов для такого id
-                    if (aiLiderIdList.Contains(id)) continue;         // без дубликатов
-                    aiLiderIdList.Add(id);
-                }
-            }
-
-            // Дополняем по умолчанию, если выбрано меньше MaxAiLider лидеров
-            for (int id = MinLiderId; id <= MaxLiderId; id++)
-            {
-                if (aiLiderIdList.Count >= MaxAiLider) break;
-                if (id == PlayerLiderId) continue;
-                if (aiLiderIdList.Contains(id)) continue;
-                aiLiderIdList.Add(id);
-            }
-
-            return aiLiderIdList;
         }
     }
 }
