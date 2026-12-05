@@ -68,6 +68,12 @@ namespace Assets.Scripts.Model.param
             {TypeEvent.Peace, new TurnEventExecute( null, 0, false, true, false,true, false,false) },
         };
 
+        /// <summary>
+        /// Список id лидеров, выбранных игроком в сцене SelectLiderScene.
+        /// Используется при построении модели (MainModel/BindLider) в игровой сцене.
+        /// </summary>
+        public static List<int> SelectLiderIdList = new List<int>();
+
         public static List<ScenarioLider> ParamLiderList = new List<ScenarioLider>()
         {
 

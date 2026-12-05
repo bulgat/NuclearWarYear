@@ -39,7 +39,11 @@ public class MainModel
 
 		this.CountryLiderPropagandaBuildingList = countryLiderPropagandaBuildingList;
 
-		this.CountryLiderList = new BindLider().GetBindLider(this.TownList, _gameParam.CountYear, CountryLiderPropagandaBuildingList);
+		this.CountryLiderList = new BindLider().GetBindLider(
+			this.TownList,
+			_gameParam.CountYear,
+			CountryLiderPropagandaBuildingList,
+			GlobalParam.SelectLiderIdList);
 
 
 		this.FlagIdPlayerList = new List<CountryLider>();
