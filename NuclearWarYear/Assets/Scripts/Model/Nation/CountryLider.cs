@@ -40,7 +40,6 @@ public class CountryLider
         List<Incident> missleList,
         GameObject PropagandaBuild,
         List<CityModel> TownList,
-        //ScenarioLider scenarioLider,
         int CountryId)
     {
         this.Id = CountryId;
@@ -59,7 +58,7 @@ public class CountryLider
 
             if (CountryId == TownCity.CountryId)
             {
-                TownCity.FlagId = scenarioLider.FlagId;
+                TownCity.SetFlagId(scenarioLider.FlagId);
                 _townListOwn.Add(TownCity);
 
             }
@@ -116,6 +115,19 @@ public class CountryLider
     {
         return _townListOwn.Where(a => a.GetPopulation() > 0).ToList();
 
+    }
+
+    /// <summary>
+    /// Обнуляет население всех городов лидера (город считается уничтоженным).
+    /// Используется при убийстве лидера, которого игрок не выбрал.
+    /// </summary>
+    public void KillOwnCityPopulation()
+    {
+        foreach (CityModel townCity in _townListOwn)
+        {
+            townCity.SetFuturePopulation(0);
+            townCity.SetPresentlyPopulation();
+        }
     }
 
     public int GetBomberCount()

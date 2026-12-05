@@ -4,12 +4,12 @@ using UnityEngine;
 
 public class CityModel 
 {
-    public int FlagId;
+    public int FlagId { private set;  get; }
     private int _population;
     private int _futurePopulation;
     private int Id;
     public int CountryId { get; }
-    public string Name ="Tok";
+    public string Name { private set; get; } = "Tok";
     public CityModel(int countryId, int id, string name) {
         this.CountryId = countryId;
         _population = 40;
@@ -21,6 +21,9 @@ public class CityModel
     public int GetId()
     {
         return this.Id;
+    }
+    public void SetFlagId(int value) {
+        FlagId = value;
     }
     public int GetPopulation()
     {

@@ -50,11 +50,13 @@ namespace Assets.Scripts.Model
                     TownList,
                     liderId);
 
-                // Лидер, которого игрок не выбрал, считается убитым.
+                // Лидер, которого игрок не выбрал, считается убитым:
+                // он и все его города (население = 0).
                 // Если выбор не задавался (selectLiderIdList == null) - сохраняем поведение по умолчанию.
                 if (selectLiderIdList != null && !selectLiderIdList.Contains(liderId))
                 {
                     lider.SetDead();
+                    lider.KillOwnCityPopulation();
                 }
 
                 CountryLiderList.Add(lider);
