@@ -17,7 +17,8 @@ namespace Assets.Scripts.Model.AiTurn
             List<CityModel> TownList,
             CountryLider flagPlayer,
             int CountYear,
-            MainModel mainModel)
+            MainModel mainModel,
+            int energyBudget = int.MaxValue)
         {
             GlobalParam.TypeEvent actionNameCommand = GlobalParam.TypeEvent.None;
 
@@ -110,7 +111,8 @@ namespace Assets.Scripts.Model.AiTurn
                 lider,
                 CountYear,
                 fiendLider1,
-                 commandLiderFortune);
+                 commandLiderFortune,
+                 energyBudget);
 
             return commandLidersList;
         }

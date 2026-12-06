@@ -19,7 +19,8 @@ public class ActionCommandHelper
         CountryLider countryLider,
         int Year,
         CountryLider fiendLider1,
-        CommandLider commandLiderFortune)
+        CommandLider commandLiderFortune,
+        int energyBudget = int.MaxValue)
     {
 
         TargetCityModel targetCityModel = countryLider.TargetCitySelectPlayer;
@@ -39,7 +40,7 @@ public class ActionCommandHelper
 
             AiAddTargetCity(commandLider, fiendLider1);
 
-            
+
 
 
             new SwichFullCommand().TreatmentCommand(
@@ -50,52 +51,31 @@ public class ActionCommandHelper
                 CountryLiderList,
                 countryLider);
 
-            
+
+            // ИИ выбирает карту только по доступной энергии: берём самый мощный боеприпас,
+            // стоимость которого не превышает запас энергии лидера (energyBudget).
             if (commandLider.GetNameCommand() == GlobalParam.TypeEvent.Missle)
             {
-                
-                if (countryLider.GetMissleCount() > 0)
-                {
-
-                    commandLider.SetNameCommand(countryLider.GetMissleFirst().GetName());
-                    
-                }
-                else
-                {
-                    commandLider.SetNameCommand(new RandomActionCommand().GetRandomNeutralCommand());
-                }
+                commandLider.SetNameCommand(GetAffordableCardName(countryLider, GlobalParam.TypeEvent.Missle, energyBudget));
             }
             if (commandLider.GetNameCommand() == GlobalParam.TypeEvent.Bomber)
             {
-                if (countryLider.GetBomberCount() > 0)
-                {
-                    commandLider.SetNameCommand(countryLider.GetBomberFirst().GetName());
-                } else
-                {
-                    commandLider.SetNameCommand(new RandomActionCommand().GetRandomNeutralCommand());
-                }
+                commandLider.SetNameCommand(GetAffordableCardName(countryLider, GlobalParam.TypeEvent.Bomber, energyBudget));
             }
             if (commandLider.GetNameCommand() == GlobalParam.TypeEvent.Defence)
             {
-                if (countryLider.GetDefenceWeapon().Count() > 0)
-                {
-                    commandLider.SetNameCommand(countryLider.GetDefenceFirst().GetName());
-                }
-                else
-                {
-                    commandLider.SetNameCommand(new RandomActionCommand().GetRandomNeutralCommand());
-                }
+                commandLider.SetNameCommand(GetAffordableCardName(countryLider, GlobalParam.TypeEvent.Defence, energyBudget));
             }
         }
         else
         {
             if (commandLider._TargetCity == null)
             {
-                
+
                 AiAddTargetCity(commandLider, fiendLider1);
             }
             new SwichFullCommand().TreatmentCommand(
-                commandLider, 
+                commandLider,
                 countryLider,
                 false,
                 TownList,
@@ -105,7 +85,7 @@ public class ActionCommandHelper
 
 
 
-        
+
 
         if (targetCityModel?.TargetCity != null)
         {
@@ -131,6 +111,20 @@ public class ActionCommandHelper
     {
         commandLider.SetTargetLider(enemyLider);
     }
-    
+
+    /// <summary>
+    /// Возвращает имя карты выбранного типа, которую ИИ может оплатить из запаса энергии.
+    /// Если подходящей карты нет - возвращает нейтральную команду (Propaganda/Build).
+    /// </summary>
+    private GlobalParam.TypeEvent GetAffordableCardName(CountryLider countryLider, GlobalParam.TypeEvent type, int energyBudget)
+    {
+        Incident weapon = countryLider.GetBestAffordableWeapon(type, energyBudget);
+        if (weapon != null)
+        {
+            return weapon.GetName();
+        }
+        return new RandomActionCommand().GetRandomNeutralCommand();
+    }
+
 
 }

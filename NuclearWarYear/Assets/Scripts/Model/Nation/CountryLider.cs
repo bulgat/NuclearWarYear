@@ -168,6 +168,20 @@ public class CountryLider
 
         return WeaponList.Where(a => a.GetTypeWeapon() == GlobalParam.TypeEvent.Missle).FirstOrDefault();
     }
+
+    /// <summary>
+    /// Возвращает самый мощный (самый дорогой) боеприпас заданного типа,
+    /// стоимость которого не превышает доступную энергию лидера (energyBudget).
+    /// Если подходящих карт нет - возвращает null.
+    /// </summary>
+    public Incident GetBestAffordableWeapon(GlobalParam.TypeEvent type, int energyBudget)
+    {
+        return WeaponList
+            .Where(a => a.GetTypeWeapon() == type && a.Cost <= energyBudget)
+            .OrderByDescending(a => a.Cost)
+            .FirstOrDefault();
+    }
+
     public void RemoveWeapon(GlobalParam.TypeEvent name)
     {
         

@@ -26,11 +26,7 @@ namespace Assets.Scripts.Model.param
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Defence),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence)//,
-            //new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Grain),
-            //new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Metal),
-            //new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Peace)
-
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence)
         };
 
         public static List<TypeEvent> GroupDefenceList = new List<TypeEvent>()
