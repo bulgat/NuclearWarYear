@@ -1,14 +1,14 @@
 ﻿using Assets.Scripts.Model.createCommand;
 using Assets.Scripts.Model.param;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using UnityEngine;
 
 namespace Assets.Scripts.Model.AiTurn
 {
+    /// <summary>
+    /// Формирует ход (команду) для одного лидера-ИИ: определяет действие,
+    /// выбирает цель, разыгрывает случайное событие-«фортуну» и делегирует
+    /// построение итогового списка команд <see cref="ActionCommandHelper"/>.
+    /// </summary>
     public class CreateCommandLider
     {
         public List<CommandLider> GetCommandOneLiderList(
@@ -20,40 +20,10 @@ namespace Assets.Scripts.Model.AiTurn
             MainModel mainModel,
             int energyBudget = int.MaxValue)
         {
-            GlobalParam.TypeEvent actionNameCommand = GlobalParam.TypeEvent.None;
-
             CityModel myCity = lider.GetFirstCityHelper();
 
-            IncidentAttack incidentAttack = null;
-
-            if (lider.ReleaseCommandList != null)
-            {
-                var list = mainModel.GetCommandLiderList(mainModel._gameParam.CountYear - 1, lider);
-
-                incidentAttack = new ChangeIncident().MutationIncidentCommand(
-                    lider,
-                    actionNameCommand,
-                    CountYear,
-                    mainModel);
-
-                if (incidentAttack != null)
-                {
-                    actionNameCommand = incidentAttack.TypeEvent;
-                }
-
-            }
-
-            if (actionNameCommand == GlobalParam.TypeEvent.None)
-            {
-                if (lider.FlagId != flagPlayer.FlagId)
-                {
-                    actionNameCommand = new RandomActionCommand().GetRandomActionCommand();
-                }
-                else
-                {
-                    actionNameCommand = GlobalParam.TypeEvent.Propaganda;
-                }
-            }
+            IncidentAttack incidentAttack = ResolveIncidentAttack(lider, CountYear, mainModel);
+            GlobalParam.TypeEvent actionNameCommand = ResolveActionName(lider, flagPlayer, incidentAttack);
 
             CountryLider fiendLider1 = lider._RelationFeind.GetHighlyHatredLiderRandom();
 
@@ -63,35 +33,22 @@ namespace Assets.Scripts.Model.AiTurn
                 return new List<CommandLider>();
             }
 
-            CityModel targetTownCity = new TargetHelper().GetRandomCity(
-                    TownList,
-                    lider,
-                    fiendLider1.FlagId,
-                    true);
-
-            new TargetHelper()
-                .SetTargetBuilding(
+            TargetCityModel targetCityModel = BuildTargetCityModel(
                 CountryLiderList,
+                TownList,
+                lider,
                 fiendLider1,
-                true,
-                myCity,
-                targetTownCity
-                );
+                myCity);
 
-            TargetCityModel targetCityModel
-                = new TargetCityModel(targetTownCity, myCity, fiendLider1);
-
-            if (lider.FlagId != flagPlayer.FlagId)
+            bool isEnemyLider = lider.FlagId != flagPlayer.FlagId;
+            if (isEnemyLider)
             {
-
                 lider.SetTargetCity(targetCityModel);
             }
 
             // Счастливая карта!
             CommandLider commandLiderFortune = new CreateFortune().FortuneEvent(
-                lider.FlagId != flagPlayer.FlagId, lider, CountYear);
-
-
+                isEnemyLider, lider, CountYear);
 
             CommandLider commandLider = new CommandLider(
                 actionNameCommand,
@@ -99,11 +56,9 @@ namespace Assets.Scripts.Model.AiTurn
                 CountYear,
                 targetCityModel,
                 lider,
-                incidentAttack?.SecondIncident
-                );
+                incidentAttack?.SecondIncident);
 
-
-            List<CommandLider> commandLidersList = new ActionCommandHelper().CreateAction(
+            return new ActionCommandHelper().CreateAction(
                 CountryLiderList,
                 TownList,
                 flagPlayer.FlagId,
@@ -111,11 +66,77 @@ namespace Assets.Scripts.Model.AiTurn
                 lider,
                 CountYear,
                 fiendLider1,
-                 commandLiderFortune,
-                 energyBudget);
-
-            return commandLidersList;
+                commandLiderFortune,
+                energyBudget);
         }
-        
+
+        /// <summary>
+        /// Пытается восстановить атакующее событие из прошлых команд лидера.
+        /// Возвращает <c>null</c>, если разбирать нечего.
+        /// </summary>
+        private IncidentAttack ResolveIncidentAttack(
+            CountryLider lider,
+            int CountYear,
+            MainModel mainModel)
+        {
+            if (lider.ReleaseCommandList == null)
+            {
+                return null;
+            }
+
+            return new ChangeIncident().MutationIncidentCommand(
+                lider,
+                GlobalParam.TypeEvent.None,
+                CountYear,
+                mainModel);
+        }
+
+        /// <summary>
+        /// Определяет действие хода: приоритет у события из прошлых команд,
+        /// иначе — случайное действие для врага или пропаганда для игрока.
+        /// </summary>
+        private GlobalParam.TypeEvent ResolveActionName(
+            CountryLider lider,
+            CountryLider flagPlayer,
+            IncidentAttack incidentAttack)
+        {
+            if (incidentAttack != null)
+            {
+                return incidentAttack.TypeEvent;
+            }
+
+            return lider.FlagId != flagPlayer.FlagId
+                ? new RandomActionCommand().GetRandomActionCommand()
+                : GlobalParam.TypeEvent.Propaganda;
+        }
+
+        /// <summary>
+        /// Выбирает город-цель, отмечает его в центральном здании врага
+        /// и возвращает модель цели для дальнейшей обработки.
+        /// </summary>
+        private TargetCityModel BuildTargetCityModel(
+            List<CountryLider> CountryLiderList,
+            List<CityModel> TownList,
+            CountryLider lider,
+            CountryLider fiendLider,
+            CityModel myCity)
+        {
+            TargetHelper targetHelper = new TargetHelper();
+
+            CityModel targetTownCity = targetHelper.GetRandomCity(
+                TownList,
+                lider,
+                fiendLider.FlagId,
+                true);
+
+            targetHelper.SetTargetBuilding(
+                CountryLiderList,
+                fiendLider,
+                true,
+                myCity,
+                targetTownCity);
+
+            return new TargetCityModel(targetTownCity, myCity, fiendLider);
+        }
     }
 }
