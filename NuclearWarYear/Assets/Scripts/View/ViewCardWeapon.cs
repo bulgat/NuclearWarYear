@@ -25,14 +25,31 @@ public class ViewCardWeapon : MonoBehaviour,IPointerClickHandler
     {
         
         this.callback(this._incident);
-        // Пересобираем раскладку карт. RefreshViewCard сбросит предыдущую карту в ряд
-        // и анимирует выбранную (this._incident) в центр.
+        // Пересобираем раскладку карт: RefreshViewCard разложит все разыгранные
+        // в этом ходу карты в центр стола со сдвигом.
         this.refreshViewCallback?.Invoke(this._incident);
     }
 
     public void AnimateToCenter()
     {
-        StartCoroutine(MoveCardToCenter());
+        AnimateToCenter(0f);
+    }
+
+    /// <summary>
+    /// Анимирует карту в центр стола с горизонтальным смещением offsetX,
+    /// чтобы несколько разыгранных карт лежали рядом, а не друг на друге.
+    /// </summary>
+    public void AnimateToCenter(float offsetX)
+    {
+        StartCoroutine(MoveCardToCenter(offsetX));
+    }
+
+    /// <summary>
+    /// Совпадает ли карта с указанным инцидентом по ссылке (одна и та же карта).
+    /// </summary>
+    public bool IsSameIncident(Incident incident)
+    {
+        return ReferenceEquals(_incident, incident);
     }
 
     public bool MatchesIncident(Incident incident)
@@ -42,10 +59,10 @@ public class ViewCardWeapon : MonoBehaviour,IPointerClickHandler
             && incident.GetImageId() == _incident.GetImageId();
     }
 
-    IEnumerator MoveCardToCenter()
+    IEnumerator MoveCardToCenter(float offsetX)
     {
         Vector3 startPos = gameObject.transform.position;
-        Vector3 targetPos = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, startPos.z);
+        Vector3 targetPos = new Vector3(Screen.width * 0.5f + offsetX, Screen.height * 0.5f, startPos.z);
         Vector3 startScale = gameObject.transform.localScale;
         Vector3 targetScale = UIparam.CardSelectScale;
         Quaternion startRot = gameObject.transform.rotation;

@@ -202,21 +202,65 @@ public class MenuScript : MonoBehaviour
                 count++;
             }
 
-            // Анимируем выбранную карту в центр, если такая есть.
-            if (selectIncident != null)
-            {
-                foreach (var card in this.CardButtonList)
-                {
-                    ViewCardWeapon cardWeapon = card.GetComponent<ViewCardWeapon>();
-                    if (cardWeapon != null && cardWeapon.MatchesIncident(selectIncident))
-                    {
-                        cardWeapon.AnimateToCenter();
-                        break;
-                    }
-                }
-            }
+            // Раскладываем все разыгранные в этом ходу карты в центр стола со сдвигом.
+            LayoutPlayedCards();
         }
         Destroy(blockBackground);
+    }
+
+    /// <summary>
+    /// Раскладывает все разыгранные в текущем ходу карты в центр стола со сдвигом,
+    /// чтобы они лежали рядом, а не перекрывали друг друга.
+    /// </summary>
+    private void LayoutPlayedCards()
+    {
+        List<ViewCardWeapon> placedCards = new List<ViewCardWeapon>();
+
+        foreach (Incident played in _playedCardList)
+        {
+            ViewCardWeapon match = FindUnplacedCard(placedCards, played);
+            if (match != null)
+            {
+                placedCards.Add(match);
+            }
+        }
+
+        float spacing = Screen.width * 0.16f;
+        int total = placedCards.Count;
+        for (int i = 0; i < total; i++)
+        {
+            // Центрируем группу карт относительно середины экрана.
+            float offsetX = (i - (total - 1) / 2f) * spacing;
+            placedCards[i].AnimateToCenter(offsetX);
+        }
+    }
+
+    /// <summary>
+    /// Находит карту на столе, соответствующую разыгранной: сначала по ссылке,
+    /// затем (для вечных карт Build/Propaganda, которые пересоздаются) по имени и иконке.
+    /// </summary>
+    private ViewCardWeapon FindUnplacedCard(List<ViewCardWeapon> placedCards, Incident played)
+    {
+        ViewCardWeapon nameMatch = null;
+
+        foreach (var card in this.CardButtonList)
+        {
+            ViewCardWeapon view = card.GetComponent<ViewCardWeapon>();
+            if (view == null || placedCards.Contains(view))
+            {
+                continue;
+            }
+            if (view.IsSameIncident(played))
+            {
+                return view;
+            }
+            if (nameMatch == null && view.MatchesIncident(played))
+            {
+                nameMatch = view;
+            }
+        }
+
+        return nameMatch;
     }
     void SetImageLiderButton()
     {
