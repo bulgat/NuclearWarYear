@@ -1,0 +1,12 @@
+<Project>
+  <!-- Temporary file used only to verify compilation in an environment where the
+       generated project is stale (missing analyzer DLL, references a deleted file
+       and omits an existing one). Safe to delete; not part of the project. -->
+  <Target Name="FixStaleProject" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" />
+      <Compile Remove="Assets\Scripts\Model\scenario\ParamLider.cs" />
+      <Compile Include="Assets\Scripts\View\selectLiderScene\SelectLiderOne.cs" />
+    </ItemGroup>
+  </Target>
+</Project>
