@@ -88,6 +88,27 @@ public class ViewCardWeapon : MonoBehaviour,IPointerClickHandler
             this._incident = incident;
         }
     }
+    /// <summary>
+    /// Визуально помечает карту как разыгранную (приглушает её),
+    /// чтобы игрок видел, какие карты уже потрачены в текущем ходу.
+    /// </summary>
+    public void SetPlayed(bool played)
+    {
+        Color color = played ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
+
+        if (Text != null)
+        {
+            Text.color = color;
+        }
+        if (TextCost != null)
+        {
+            TextCost.color = color;
+        }
+        if (SpriteIcon != null)
+        {
+            SpriteIcon.color = color;
+        }
+    }
     public void SetCallback(System.Action<Incident> Callback)
     {
         this.callback = Callback;

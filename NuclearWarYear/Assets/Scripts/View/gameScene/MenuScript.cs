@@ -89,6 +89,10 @@ public class MenuScript : MonoBehaviour
     float NuclearMapTopY = -1.2f;
 
     private List<GameObject> CardButtonList;
+    // Карты, уже разыгранные активным игроком в текущем ходу. Каждая физическая
+    // карта оружия (уникальный объект Incident) может быть разыграна лишь один раз,
+    // поэтому две одинаковые карты в руке остаются независимыми и обе доступны.
+    private readonly List<Incident> _playedCardList = new List<Incident>();
     public GameObject[] CountryList;
     public GameObject[] CountryLineList;
     public FixedJoystick Joystick;
@@ -191,6 +195,7 @@ public class MenuScript : MonoBehaviour
                 ViewCardWeapon viewCardWeapon = CardWing.GetComponent<ViewCardWeapon>();
 
                 viewCardWeapon.SetParam(IconCardList, incident);
+                viewCardWeapon.SetPlayed(_playedCardList.Contains(incident));
                 viewCardWeapon.SetCallback(ClickCardPlayer);
                 viewCardWeapon.SetRefreshViewCallback(RefreshViewCard);
                 this.CardButtonList.Add(CardWing);
@@ -368,9 +373,15 @@ public class MenuScript : MonoBehaviour
     {
         this.flagIdPlayer = this._mainModel.GetCurrentPlayer().FlagId;
 
+        // Активный игрок сменился — начинаем его ход с полным запасом энергии
+        // и пустым списком уже разыгранных карт.
+        _controller.RefreshPreparedTurnPlayer();
+        _playedCardList.Clear();
+
         SetImageLiderButton();
         ChangeImageLider();
 
+        RefreshInfoPlayer();
     }
     void TacticReal(string EventMessage, int idImage, CountryLider lider)
     {
@@ -529,13 +540,26 @@ public class MenuScript : MonoBehaviour
     void ClickCardPlayer(Incident cardAction)
     {
         Debug.Log("0655 omb   SECOND = "  );
-        _controller.RefreshPreparedTurnPlayer();
 
         int idImageEvent = cardAction.GetImageId();
         foreach (var item in this.CardButtonList)
         {
             item.transform.localScale = UIparam.CardScale;
             item.transform.position = new Vector2(item.transform.position.x, Screen.height / UIparam.CardCoefHeight);
+        }
+
+        // Одну и ту же карту оружия нельзя разыграть дважды за ход.
+        if (_playedCardList.Contains(cardAction))
+        {
+            CanvasReportWindow("Эта карта уже разыграна в этом ходу", idImageEvent);
+            return;
+        }
+
+        // Игрок разыгрывает карты до тех пор, пока хватает запаса энергии.
+        if (!HasEnoughEnergy(cardAction))
+        {
+            CanvasReportWindow("Недостаточно энергии для этой карты", idImageEvent);
+            return;
         }
 
         CountryLider liderPlayer = new LiderHelperOne().GetLiderOne(this.CountryLiderList, _mainModel.GetCurrenFlagPlayer().FlagId);
@@ -588,6 +612,10 @@ public class MenuScript : MonoBehaviour
             _controller.Building(_mainModel.GetCurrenFlagPlayer());
 
         }
+
+        // Карта разыграна — помечаем её использованной в этом ходу.
+        _playedCardList.Add(cardAction);
+
         if (cardAction.Mortal)
         {
             CanvasReportWindow(String.Format(cardAction.PrepareMessage + " {0} ", (cardAction.Damage > 0 ? "\n Damage: " + cardAction.Damage + " килотонн" : "")), idImageEvent);
@@ -597,6 +625,14 @@ public class MenuScript : MonoBehaviour
         }
         Debug.Log("0601 CountYe  Town  GetTarget  ");
         RefreshInfoPlayer();
+    }
+
+    /// <summary>
+    /// Хватает ли текущему игроку запаса энергии на разыгрывание карты.
+    /// </summary>
+    private bool HasEnoughEnergy(Incident cardAction)
+    {
+        return _mainModel._preparedTurnPlayer.GetEnergyCard() >= cardAction.Cost;
     }
 
     void SelectCountryOne()
@@ -682,6 +718,11 @@ public class MenuScript : MonoBehaviour
         yield return new WaitForSeconds(AnimationTime);
 
         _controller.ChangeCurrentPlayer();
+
+        // Ход переходит к следующему игроку — обновляем запас энергии и список карт.
+        _controller.RefreshPreparedTurnPlayer();
+        _playedCardList.Clear();
+        RefreshInfoPlayer();
 
         _mainModel.ResetDoneMoveAll();
 
