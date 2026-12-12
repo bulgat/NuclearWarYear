@@ -20,17 +20,16 @@ public class AICreateCommand
             // only fiend, skip destroyed countries (no cities left)
             if (lider.FlagId != flagPlayer.FlagId && !lider.GetDead())
             {
-                // Запас энергии лидера ограничивает выбор карты для ИИ:
-                // команда создаётся только на карту, которую лидер может оплатить.
+                // Запас энергии лидера (EnergyCard) ограничивает ход ИИ: лидер
+                // разыгрывает платные карты оружия одну за другой, пока хватает энергии.
                 List<CommandLider> commandList = new CreateCommandLider()
-                    .GetCommandOneLiderList(
+                    .GetCommandAiTurnList(
                         lider,
                         CountryLiderList,
                         TownList,
                         flagPlayer,
                         CountYear,
-                        mainModel,
-                        lider.EnergyCard);
+                        mainModel);
 
                 mainModel.MainStackCommandLiderList.AddRange(commandList);
             }

@@ -182,6 +182,19 @@ public class CountryLider
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Возвращает самый мощный (самый дорогой) боеприпас, стоимость которого не
+    /// превышает доступную энергию (energyBudget) и который ещё не был разыгран
+    /// в текущем ходу (exclude). Если подходящих карт нет - возвращает null.
+    /// </summary>
+    public Incident GetBestAffordableWeapon(int energyBudget, ICollection<Incident> exclude)
+    {
+        return WeaponList
+            .Where(a => !exclude.Contains(a) && a.Cost <= energyBudget)
+            .OrderByDescending(a => a.Cost)
+            .FirstOrDefault();
+    }
+
     public void RemoveWeapon(GlobalParam.TypeEvent name)
     {
         
