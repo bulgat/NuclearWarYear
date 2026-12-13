@@ -23,8 +23,8 @@ public class MainModel
 	private CountryLider CurrenPlayer { set; get; }
 	public GameParam _gameParam = new GameParam(1);
 	public PreparedTurnPlayer _preparedTurnPlayer;
-
     public List<CommandLider> MainStackCommandLiderList { private set; get; }
+
 	public MainModel(List<GameObject> countryLiderPropagandaBuildingList) {
 		InitModel(countryLiderPropagandaBuildingList);
 		MainStackCommandLiderList = new List<CommandLider>();
@@ -244,7 +244,13 @@ public class MainModel
         _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
 
     }
-	public CommandLider SetCommandIncident(CountryLider country, TypeEvent nameEvent)
+	public void SetCreditPlayer(CountryLider country, Incident cardAction)
+	{
+        Debug.Log("0655  b   SECOND = ");
+    }
+
+
+    public CommandLider SetCommandIncident(CountryLider country, TypeEvent nameEvent)
 	{
 
 		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
@@ -298,14 +304,7 @@ public class MainModel
 		CountryLider liderPlayer = new LiderHelperOne().GetLiderOne(this.CountryLiderList, this.GetCurrenPlayer().FlagId);
 		liderPlayer.FlagIdAttack = FlagId;
 	}
-	/*
-	public void SetWarheadMethodPlayer(int FlagId) {
-		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, this.GetCurrenPlayer().FlagId);
-		countryLider.GetBomberFirst().SetDamage(countryLider.GetBomberFirst().GetDamage());
-		countryLider.GetMissleFirst().SetDamage(countryLider.GetMissleFirst().GetDamage());
 
-	}
-	*/
 	public Incident SatisfyOneLiderTurn(CountryLider country, Incident CommandIncident)
 	{
         return new MainSetTurnLider().SatisfyEventOneLiderTurn(country, CountryLiderList,
@@ -401,7 +400,15 @@ public class MainModel
 		new DamagePopulationHelper().SetDamagePopulation(CommandIncident.PopulationEvent.MyCity, CommandIncident.PopulationEvent.MyPopulation);
 		new DamagePopulationHelper().SetDamagePopulation(CommandIncident.PopulationEvent.FiendCity, CommandIncident.PopulationEvent.FiendPopulation);
 	}
-	public List<IWeapon> GetEternalWeapon()
+
+	public List<IWeapon> GetPlayerCardList()
+	{
+        List<IWeapon> missleList = GetEternalWeapon();
+        missleList.AddRange(GetCurrentWeapon());
+		return missleList;
+    }
+
+    public List<IWeapon> GetEternalWeapon()
 	{
 
 		List<IWeapon> missleList = new List<IWeapon>();

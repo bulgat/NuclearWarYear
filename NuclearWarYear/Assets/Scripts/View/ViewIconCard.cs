@@ -19,7 +19,7 @@ public class ViewIconCard : MonoBehaviour
     }
     public void SetParam(List<Sprite> iconCardList, int id)
     {
-        
+        Debug.Log("179   com Lid DEAD ROCK  GetDefence  typ ny = " + id);
         this.IconCardList = iconCardList;
         SpriteIcon.sprite = iconCardList[id];
         this.Id = id;

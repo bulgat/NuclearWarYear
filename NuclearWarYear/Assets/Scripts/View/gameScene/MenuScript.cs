@@ -176,9 +176,10 @@ public class MenuScript : MonoBehaviour
         this.CardButtonList.Clear();
         //CardWeapon
 
-        List<IWeapon> missleList = _mainModel.GetEternalWeapon();
+        //List<IWeapon> missleList = _mainModel.GetEternalWeapon();
+        List<IWeapon> missleList = _mainModel.GetPlayerCardList();
 
-        missleList.AddRange(_mainModel.GetCurrentWeapon());
+        //missleList.AddRange(_mainModel.GetCurrentWeapon());
 
         float sizeWidth = (Screen.width/3) / missleList.Count;
 
@@ -583,7 +584,7 @@ public class MenuScript : MonoBehaviour
 
     void ClickCardPlayer(Incident cardAction)
     {
-        Debug.Log("0655 omb   SECOND = "  );
+        
 
         int idImageEvent = cardAction.GetImageId();
         foreach (var item in this.CardButtonList)
@@ -642,11 +643,6 @@ public class MenuScript : MonoBehaviour
                     //return;
                 }
             }
-
-
-            Debug.Log("0606  Cre  ");
-            
-
             _controller.Propaganda(_mainModel.GetCurrenFlagPlayer());
 
         }
@@ -656,9 +652,15 @@ public class MenuScript : MonoBehaviour
             _controller.Building(_mainModel.GetCurrenFlagPlayer());
 
         }
-
-        // Карта разыграна — помечаем её использованной в этом ходу.
-        _playedCardList.Add(cardAction);
+        if (cardAction.GetName() == GlobalParam.TypeEvent.Credit)
+        {
+ 
+            Debug.Log("0601 Count  Town "+ cardAction.GetMessage() + " GetTarget  " + idImageEvent);
+            CanvasReportWindow(cardAction.GetMessage(), idImageEvent);
+            _controller.Credit(_mainModel.GetCurrenFlagPlayer(), cardAction);
+        }
+            // Карта разыграна — помечаем её использованной в этом ходу.
+            _playedCardList.Add(cardAction);
 
         if (cardAction.Mortal)
         {
@@ -667,7 +669,7 @@ public class MenuScript : MonoBehaviour
         {
             CanvasReportWindow(String.Format(cardAction.PrepareMessage), idImageEvent);
         }
-        Debug.Log("0601 CountYe  Town  GetTarget  ");
+        
         RefreshInfoPlayer();
     }
 

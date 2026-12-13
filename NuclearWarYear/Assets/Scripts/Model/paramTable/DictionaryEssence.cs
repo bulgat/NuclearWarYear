@@ -3,6 +3,7 @@ using Assets.Scripts.Model.paramTable;
 using Assets.Scripts.Model.weapon;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 public class DictionaryEssence 
 {
@@ -66,6 +67,11 @@ public class DictionaryEssence
             "Ковид-безумие сумашедшедших коров, поразило {0} ",new DamageParam(5, 15), false, 
             new EventFortuneIncident(GlobalParam.TypeEvent.CrazyCow,30),"",
             true,0),
+        new Incident(GlobalParam.TypeEvent.Credit, GlobalParam.TypeEvent.Incident, 24,
+            "Очень выгодный кредит, фактически даром, можно обменять на две карточки ",new DamageParam(0, 23), false,
+            new EventFortuneIncident(GlobalParam.TypeEvent.Credit, 30),"",
+            false,1),
+
 
         new Incident(GlobalParam.TypeEvent.Build, GlobalParam.TypeEvent.Incident, 14, 
             "Производство вооружения ",new DamageParam(0, 6), false,
@@ -120,7 +126,6 @@ public class DictionaryEssence
     }
     public List<Incident> GetIdTypeEventList(GlobalParam.TypeEvent type)
     {
-
         return allEssenceList.Where(a => a.Type == type).ToList();
 
     }
@@ -132,7 +137,7 @@ public class DictionaryEssence
     }
     public Incident GetIncident(GlobalParam.TypeEvent type)
     {
-        
+        Debug.Log("0608 Rock    " + type+" = "+ (allEssenceList.FirstOrDefault(a => a.Name == type) as Incident));
         return (allEssenceList.FirstOrDefault(a => a.Name == type) as Incident).Copy();
     }
     public Incident BuildIncident(GlobalParam.TypeEvent Name,int Year)

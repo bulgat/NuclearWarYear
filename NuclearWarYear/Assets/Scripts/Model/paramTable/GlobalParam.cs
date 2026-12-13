@@ -26,7 +26,8 @@ namespace Assets.Scripts.Model.param
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Bomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Defence),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence)
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Credit)
         };
 
         public static List<TypeEvent> GroupDefenceList = new List<TypeEvent>()
@@ -49,7 +50,8 @@ namespace Assets.Scripts.Model.param
             Build, Bomber, HeavyBomber, 
             Defence, HeavyDefence, Peace, Grain, Metal,
             Propaganda, Ufo, Baby, RocketRich,
-            CrazyCow, Defectors, Missle, HeavyMissle, SuperMissle,MegaMissle,
+            CrazyCow, Credit,
+            Defectors, Missle, HeavyMissle, SuperMissle,MegaMissle,
             AttackBomber, AttackMissle, Airport, AttackAirport, Incident, Rain, None
         }
 
@@ -63,6 +65,7 @@ namespace Assets.Scripts.Model.param
             { TypeEvent.RocketRich, new TurnEventExecute(null,0,false,true,false,false, false,false)},
             { TypeEvent.Baby, new TurnEventExecute( null, 0,false, true, false,false, false,false) },
             {TypeEvent.Ufo, new TurnEventExecute( null, 0, false,true, false,false, false,false) },
+            {TypeEvent.Credit, new TurnEventExecute( null, 0, false,true, false,false, false,false) },
             {TypeEvent.CrazyCow, new TurnEventExecute( null, 0, false,true, false,false, false,false) },
             {TypeEvent.Defectors, new TurnEventExecute( null, 5,false, true, false,false, false,true) },
             {TypeEvent.Build, new TurnEventExecute(null, 5, true, false, false,false, false,false) },

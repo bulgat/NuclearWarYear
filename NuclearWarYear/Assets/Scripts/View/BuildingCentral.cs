@@ -82,7 +82,7 @@ public class BuildingCentral : MonoBehaviour
         {
             if (VisibleObjList[GlobalParam.TypeEvent.RocketRich.ToString()])
             {
-                Debug.Log("0608 RocketRich " + GetTarget(MyCity) );
+                
 
                 if (UfoObject != null)
                 {
@@ -176,10 +176,6 @@ public class BuildingCentral : MonoBehaviour
             }
             if (nameCommand == GlobalParam.TypeEvent.AttackMissle)
             {
-
-                Debug.Log("0601    Lider    " + incident.Name);
-                Debug.Log("0602    Lider    " + incident.SecondIncident.GetTypeWeapon());
-                Debug.Log("0603   mess   = " + incident.SecondIncident.GetName());
                 movePrefabsModel.SetVisible(incident.SecondIncident.GetName());
             }
         }

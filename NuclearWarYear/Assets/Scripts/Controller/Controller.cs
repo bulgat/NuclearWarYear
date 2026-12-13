@@ -17,20 +17,24 @@ public class Controller
     {
         _mainModel.SetLiderTargetPlayer(FlagId);
     }
-    public void Defence(CountryLider FlagId, GlobalParam.TypeEvent nameEvent)
+    public void Defence(CountryLider country, GlobalParam.TypeEvent nameEvent)
     {
-        _mainModel.SetDefencePlayer(FlagId, nameEvent);
+        _mainModel.SetDefencePlayer(country, nameEvent);
+    }
+    public void Credit(CountryLider country, Incident cardAction)
+    {
+        _mainModel.SetCreditPlayer(country, cardAction);
     }
 
-    public void Building(CountryLider FlagId)
+    public void Building(CountryLider country)
     {
-        _mainModel.SetBuildingPlayer(FlagId);
+        _mainModel.SetBuildingPlayer(country);
 
     }
 
-    public void Propaganda(CountryLider FlagId)
+    public void Propaganda(CountryLider country)
     {
-        _mainModel.SetPropagandPlayer(FlagId);
+        _mainModel.SetPropagandPlayer(country);
     }
 
     public void SelectCityEnemyTargetPlayer(int? CityId, int FlagId)

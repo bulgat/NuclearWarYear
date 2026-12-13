@@ -37,7 +37,7 @@ public class CountryLider
     public int EnergyCard { private set; get; }
     public CountryLider(
         bool player,
-        List<Incident> missleList,
+        List<Incident> weaponList,
         GameObject PropagandaBuild,
         List<CityModel> TownList,
         int CountryId)
@@ -47,7 +47,7 @@ public class CountryLider
 
         this.FlagId = scenarioLider.FlagId;
         this.Player = player;
-        this.WeaponList = missleList;
+        this.WeaponList = weaponList;
         PropagandaBuilding = PropagandaBuild;
         this.Name = scenarioLider.Name;
         this.GraphicId = scenarioLider.GraphicId;

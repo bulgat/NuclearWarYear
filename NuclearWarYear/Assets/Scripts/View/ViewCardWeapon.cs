@@ -90,7 +90,7 @@ public class ViewCardWeapon : MonoBehaviour,IPointerClickHandler
     }
     public void SetParam( List<Sprite> iconCardList, Incident incident)
     {
-        
+        Debug.Log("0602    Lid   " + incident.Name+"="+ incident.GetImageId());
         if (incident != null)
         {
             Text.text = incident.GetName().ToString() +(incident.Damage>0 ? " Damage: " + incident.Damage:"");
