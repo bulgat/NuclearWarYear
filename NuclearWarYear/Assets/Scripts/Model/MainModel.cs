@@ -14,6 +14,18 @@ using static Assets.Scripts.Model.param.GlobalParam;
 
 public class MainModel
 {
+	/// <summary>
+	/// Тип команды, разыгрываемой лидером. Определяет, какой инцидент создаётся
+	/// и какой поток обработки к нему применяется.
+	/// </summary>
+	private enum PlayerCommandType
+	{
+		Propaganda,
+		Build,
+		Defence,
+		Incident,
+	}
+
 	public List<CountryLider> CountryLiderList;
 	public List<GameObject> CountryLiderPropagandaBuildingList;
 	public List<CityModel> TownList;
@@ -23,14 +35,14 @@ public class MainModel
 	private CountryLider CurrenPlayer { set; get; }
 	public GameParam _gameParam = new GameParam(1);
 	public PreparedTurnPlayer _preparedTurnPlayer;
-    public List<CommandLider> MainStackCommandLiderList { private set; get; }
+	public List<CommandLider> MainStackCommandLiderList { private set; get; }
 
 	public MainModel(List<GameObject> countryLiderPropagandaBuildingList) {
 		InitModel(countryLiderPropagandaBuildingList);
 		MainStackCommandLiderList = new List<CommandLider>();
-        _preparedTurnPlayer = new PreparedTurnPlayer(CurrenPlayer.EnergyCard);
+		_preparedTurnPlayer = new PreparedTurnPlayer(CurrenPlayer.EnergyCard);
 
-    }
+	}
 
 	private void InitModel(List<GameObject> countryLiderPropagandaBuildingList) {
 
@@ -149,101 +161,137 @@ public class MainModel
 		return _gameParam.CountYear + 1;
 
     }
-	public void SetPropagandPlayer(CountryLider country) {
- 
+
+	/// <summary>
+	/// Единая точка создания команды лидера. Устраняет дублирование между
+	/// пропагандой, строительством, защитой и разыгрыванием карты-инцидента:
+	/// все они разрешают лидера и города одинаково и создают <see cref="CommandLider"/>
+	/// с разными именем команды и обработкой.
+	/// </summary>
+	private CommandLider SetPlayerCommand(CountryLider country, TypeEvent nameEvent, PlayerCommandType commandType)
+	{
 		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
 
 		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
 		CityModel myCity = this.GetAllTownList().Where(a => a.FlagId == country.FlagId).FirstOrDefault();
 
-		CommandLider commandLider = new CommandLider(
-			GlobalParam.TypeEvent.Propaganda,
-			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
-            GetFutureYear(),
-			new TargetCityModel(enemyTownCity, myCity, countryLider.FiendLider),
-            countryLider);
-		ResetActionCheckVictory();
+		bool isIncidentFlow = commandType == PlayerCommandType.Incident;
 
-		CommandLider commandLiderFortune = new CreateFortune().FortuneEvent(
-				countryLider.FlagId != GetCurrentPlayer().FlagId, countryLider, _gameParam.CountYear);
-
-		List<CommandLider> сommandLiderList = new ActionCommandHelper().CreateAction(
-			CountryLiderList,
-			TownList,
-			this.GetCurrenPlayer().FlagId,
-			commandLider,
-			this.GetCurrenPlayer(),
-            GetFutureYear(),
-			countryLider.FiendLider,
-			commandLiderFortune);
-
-
-		MainStackCommandLiderList.AddRange(сommandLiderList);
-        
-        _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
-    }
-	public void SetBuildingPlayer(CountryLider countryLider) {
-
-		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != countryLider.FlagId).FirstOrDefault();
-		CityModel myCity = this.GetAllTownList().Where(a => a.FlagId == countryLider.FlagId).FirstOrDefault();
+		// Пропаганда/строительство/защита целятся во враждебного лидера лидера-инициатора,
+		// а разыгрываемая карта-инцидент — в лидера города-цели.
+		CountryLider fiendLider = isIncidentFlow
+			? new LiderHelperOne().GetLiderOne(CountryLiderList, enemyTownCity.FlagId)
+			: countryLider.FiendLider;
 
 		CommandLider commandLider = new CommandLider(
-			GlobalParam.TypeEvent.Build,
+			GetCommandEvent(commandType, nameEvent),
 			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
-            GetFutureYear(),
-			new TargetCityModel(enemyTownCity, myCity, countryLider.FiendLider),
-            countryLider);
+			GetFutureYear(),
+			new TargetCityModel(enemyTownCity, myCity, fiendLider),
+			countryLider);
 
+		// Разыгранная защитная карта (Grain/Metal/Peace/HeavyDefence) должна быть израсходована,
+		// хотя команда механически выполняется как Defence.
+		if (commandType == PlayerCommandType.Defence)
+		{
+			commandLider.SetPlayedCardName(nameEvent);
+		}
+
+		if (isIncidentFlow)
+		{
+			ApplyIncidentCommand(commandLider, countryLider);
+		}
+		else
+		{
+			ApplyActionCommand(commandLider, countryLider, commandType);
+		}
+
+		return commandLider;
+	}
+
+	private static TypeEvent GetCommandEvent(PlayerCommandType commandType, TypeEvent nameEvent)
+	{
+		switch (commandType)
+		{
+			case PlayerCommandType.Propaganda:
+				return TypeEvent.Propaganda;
+			case PlayerCommandType.Build:
+				return TypeEvent.Build;
+			case PlayerCommandType.Defence:
+				return TypeEvent.Defence;
+			default:
+				return nameEvent;
+		}
+	}
+
+	/// <summary>
+	/// Поток обработки нейтральных команд (пропаганда/строительство/защита):
+	/// разыгрывает случайное событие-«фортуну» и формирует список команд через
+	/// <see cref="ActionCommandHelper"/>, после чего списывает стоимость карты.
+	/// </summary>
+	private void ApplyActionCommand(CommandLider commandLider, CountryLider countryLider, PlayerCommandType commandType)
+	{
 		ResetActionCheckVictory();
 
-		CommandLider commandLiderFortune = new CreateFortune().FortuneEvent(
-				false, countryLider, _gameParam.CountYear);
+		// Строительство — нейтральная команда: фортуна не показывает враждебного лидера,
+		// а действие выполняется от имени самого лидера.
+		bool fortuneShowFiend = commandType != PlayerCommandType.Build
+			&& countryLider.FlagId != GetCurrenPlayer().FlagId;
+		int actionFlagId = commandType == PlayerCommandType.Build
+			? countryLider.FlagId
+			: GetCurrenPlayer().FlagId;
 
-		MainStackCommandLiderList.AddRange(
-			new ActionCommandHelper().CreateAction(
+		CommandLider commandLiderFortune = new CreateFortune().FortuneEvent(
+			fortuneShowFiend, countryLider, _gameParam.CountYear);
+
+		MainStackCommandLiderList.AddRange(new ActionCommandHelper().CreateAction(
 			CountryLiderList,
 			TownList,
-            countryLider.FlagId,
+			actionFlagId,
 			commandLider,
 			this.GetCurrenPlayer(),
-            GetFutureYear(),
+			GetFutureYear(),
 			countryLider.FiendLider,
 			commandLiderFortune));
 
 		_preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
+	}
 
-    }
-	public void SetDefencePlayer(CountryLider country, TypeEvent nameEvent) {
-		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
+	/// <summary>
+	/// Поток обработки разыгранной карты-инцидента: ставит команду в стек,
+	/// помечает карту разыгранной и формирует автоматическую команду лидера.
+	/// </summary>
+	private void ApplyIncidentCommand(CommandLider commandLider, CountryLider countryLider)
+	{
+		MainStackCommandLiderList.Add(commandLider);
+		countryLider.SetCommandRealise(commandLider.IncidentCommand);
 
-		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
-		CityModel myCity = this.GetAllTownList().Where(a => a.FlagId == country.FlagId).FirstOrDefault();
-
-		CommandLider commandLider = new CommandLider(
-			GlobalParam.TypeEvent.Defence,
-			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
-		          GetFutureYear(),
-			new TargetCityModel(enemyTownCity, myCity, countryLider.FiendLider),
-		          countryLider);
-		// Разыгранная защитная карта (Grain/Metal/Peace/HeavyDefence) должна быть израсходована,
-		// хотя команда механически выполняется как Defence.
-		commandLider.SetPlayedCardName(nameEvent);
 		ResetActionCheckVictory();
 
-		CommandLider commandLiderFortune = new CreateFortune().FortuneEvent(
-				countryLider.FlagId != GetCurrentPlayer().FlagId, countryLider, _gameParam.CountYear);
-
-		MainStackCommandLiderList.AddRange(new ActionCommandHelper().CreateAction(CountryLiderList, TownList,
-			this.GetCurrenPlayer().FlagId,
-			commandLider,
+		new CreateCommandLider().GetCommandOneLiderList(
+			countryLider,
+			CountryLiderList,
+			TownList,
 			this.GetCurrenPlayer(),
-            GetFutureYear(),
-			countryLider.FiendLider,
-			commandLiderFortune));
+			GetFutureYear(),
+			this);
+	}
 
-        _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
+	public void SetPropagandPlayer(CountryLider country)
+	{
+		SetPlayerCommand(country, default, PlayerCommandType.Propaganda);
+	}
 
-    }
+	public void SetBuildingPlayer(CountryLider countryLider)
+	{
+		SetPlayerCommand(countryLider, default, PlayerCommandType.Build);
+	}
+
+	public void SetDefencePlayer(CountryLider country, TypeEvent nameEvent)
+	{
+		SetPlayerCommand(country, nameEvent, PlayerCommandType.Defence);
+	}
+
 	public void SetCreditPlayer(CountryLider country, Incident cardAction)
 	{
         Debug.Log("0655  b   SECOND = ");
@@ -252,41 +300,7 @@ public class MainModel
 
     public CommandLider SetCommandIncident(CountryLider country, TypeEvent nameEvent)
 	{
-
-		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
-
-		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
-		CityModel myCity = this.GetAllTownList().Where(a => a.FlagId == country.FlagId).FirstOrDefault();
-
-		CountryLider enemyliderPlayer = new LiderHelperOne().GetLiderOne(
-			this.CountryLiderList,
-			enemyTownCity.FlagId);
-
-		List<CommandLider> commandLiderList = new List<CommandLider>();
-		CommandLider commandLider = new CommandLider(
-			nameEvent,
-			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
-            GetFutureYear(),
-			new TargetCityModel(enemyTownCity, myCity, enemyliderPlayer),
-            countryLider);
-
-		commandLiderList.Add(commandLider);
-
-		MainStackCommandLiderList.AddRange(commandLiderList);
-		countryLider.SetCommandRealise(commandLider.IncidentCommand);
-
-		ResetActionCheckVictory();
-
-        new CreateCommandLider().GetCommandOneLiderList(
-			countryLider,
-			CountryLiderList,
-			TownList,
-			this.GetCurrenPlayer(),
-            GetFutureYear(),
-			this);
-
-		return commandLider;
-
+		return SetPlayerCommand(country, nameEvent, PlayerCommandType.Incident);
     }
 
 	public void SetMisslePlayer(CountryLider country, TypeEvent nameEvent) {
@@ -440,7 +454,7 @@ public class MainModel
 
         //economic
         foreach (CountryLider lider in CountryLiderList)
-        {
+		{
 
             foreach (CommandLider commandLider in GetCommandLiderList(_gameParam.CountYear, lider))
             {
@@ -526,7 +540,7 @@ public class MainModel
 
 
         return turnFinally;
-    }
+	}
 
 	public List<string> GetAllMessageTurn(bool debug=false)
 	{
