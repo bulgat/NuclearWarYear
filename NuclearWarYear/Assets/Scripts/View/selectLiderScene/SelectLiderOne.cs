@@ -17,10 +17,15 @@ public class SelectLiderOne : MonoBehaviour
         
         toggle.onValueChanged.AddListener(OnToggleChanged);
     }
-    public void Init(List<Sprite> LiderPortraitList, List<Sprite> FlagImageList, ScenarioLider scenarioLider, bool onToggle, Action<int,bool> changeSelect)
+    public void Init(
+        List<Sprite> LiderPortraitList,
+        List<Sprite> FlagImageList,
+        ScenarioLider scenarioLider,
+        bool onToggle,
+        Action<int,bool> changeSelect)
     {
         var liderFrame = gameObject.transform.GetChild(0);
-        var viewLiderButton = liderFrame.GetComponent<ViewLiderButton>();
+        ViewLiderButton viewLiderButton = liderFrame.GetComponent<ViewLiderButton>();
 
         viewLiderButton.InitPierce(LiderPortraitList, FlagImageList, scenarioLider);
         viewLiderButton.LiderPierce();

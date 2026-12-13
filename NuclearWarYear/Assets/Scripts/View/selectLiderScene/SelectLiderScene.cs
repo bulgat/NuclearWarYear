@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-//using Assets.Scripts.View.selectLiderScene.SelectLiderOne;
 
 public class SelectLiderScene : MonoBehaviour
 {
@@ -29,7 +28,7 @@ public class SelectLiderScene : MonoBehaviour
         StartButton.onClick.AddListener(() => StartMethod());
         int count = 0;
         foreach (var lider in SelectLiderOneList) {
-            var selectLiderOne = lider.GetComponent<SelectLiderOne>();
+            SelectLiderOne selectLiderOne = lider.GetComponent<SelectLiderOne>();
             var scenarioLider = GlobalParam.ParamLiderList[count];
             bool defaultSelect = count < MaxSelectLider;
             selectLiderOne.Init(LiderPortraitList, FlagImageList, scenarioLider, defaultSelect, ChangeSelect);
@@ -67,8 +66,7 @@ public class SelectLiderScene : MonoBehaviour
             _selectedLiderIdList.Remove(id);
         }
         SaveSelectLider();
-        Debug.Log("0610   SelectLiderScene   id = " + id + " = " + toggle +
-                  " selected = " + string.Join(",", _selectedLiderIdList));
+
     }
 
     private void SaveSelectLider()

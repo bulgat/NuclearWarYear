@@ -34,6 +34,7 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
         this.IconCircleReadyList = iconCircleReadyList;
         this.IconCardList = iconCardList;
         _allImage_ar = GetComponentsInChildren<Image>();
+        
     }
     public void InitPierce(
         List<Sprite> liderImageList,
@@ -44,6 +45,8 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
         this.FlagImageList = flagImageList;
         _scenarioLider = scenarioLider;
         _allImage_ar = GetComponentsInChildren<Image>();
+        //this.IconCircleReadyList = null;
+        CircleReadyAttack(null);
     }
     public void LiderPierce()
     {
@@ -51,6 +54,35 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
         RenderFlag(_scenarioLider.FlagId-1);
         RenderLider(0, _scenarioLider.Id);
         RenderName(_scenarioLider.Name);
+    }
+
+    private void CircleReadyAttack(CountryLider lider) {
+        var circleReady = _allImage_ar[5].GetComponent<Image>();
+        circleReady.enabled = false;
+        Debug.Log("0610   SelectLiderSce   " + circleReady.enabled);
+        if (lider != null)
+        {
+            if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider) != null)
+            {
+                if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider).GetVisibleBomber())
+                {
+                    if (this.IconCircleReadyList != null)
+                    {
+                        circleReady.enabled = true;
+                        circleReady.sprite = this.IconCircleReadyList[0];
+                    }
+                }
+
+                if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider).GetVisibleMissle())
+                {
+                    if (this.IconCircleReadyList != null)
+                    {
+                        circleReady.enabled = true;
+                        circleReady.sprite = IconCircleReadyList[1];
+                    }
+                }
+            }
+        }
     }
 
     public void ButtonLiderFrame(CountryLider lider)
@@ -62,12 +94,7 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
         }
 
         
-
-
-        
-        
-        var circleReady = _allImage_ar[5].GetComponent<Image>();
-
+        CircleReadyAttack(lider);
 
         CountryLider countryLider = _mainModel.CountryLiderList.FirstOrDefault(a=>a.FlagId == lider.FlagId);
         
@@ -92,29 +119,9 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
 
 
         RenderFlag(countryLider.GetIndexLider());
-        circleReady.enabled = false;
 
 
-        if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider) != null)
-        {
-            if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider).GetVisibleBomber())
-            {
-                if (this.IconCircleReadyList != null)
-                {
-                    circleReady.enabled = true;
-                    circleReady.sprite = this.IconCircleReadyList[0];
-                }
-            }
 
-            if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider).GetVisibleMissle())
-            {
-                if (this.IconCircleReadyList != null)
-                {
-                    circleReady.enabled = true;
-                    circleReady.sprite = IconCircleReadyList[1];
-                }
-            }
-        }
 
         RenderName(this.Lider.Name +  " (" + this.Lider.GetAllOwnPopulation() + ")");
 
