@@ -2,286 +2,318 @@
 using Assets.Scripts.Model.param;
 using Assets.Scripts.Model.paramTable;
 using Assets.Scripts.View;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Центральное здание лидера: показывает атакующую технику (бомбардировщик,
+/// ракету, НЛО и т.п.) и анимирует её полёт к цели во время хода.
+/// </summary>
 public class BuildingCentral : MonoBehaviour
 {
+    // Скорость перемещения объектов на сцене.
+    private const int Speed = 5;
+    // Скорость вращения бомбардировщика по орбите вокруг здания, град/сек.
+    private const float BomberOrbitSpeed = 100.0f;
+
+    // Типы событий, для которых ведётся учёт видимости движущихся объектов.
+    private static readonly GlobalParam.TypeEvent[] TrackedVisibleEvents =
+    {
+        GlobalParam.TypeEvent.Bomber,
+        GlobalParam.TypeEvent.AttackBomber,
+        GlobalParam.TypeEvent.AttackMissle,
+        GlobalParam.TypeEvent.Defectors,
+        GlobalParam.TypeEvent.Ufo,
+        GlobalParam.TypeEvent.Baby,
+        GlobalParam.TypeEvent.RocketRich,
+        GlobalParam.TypeEvent.CrazyCow,
+        GlobalParam.TypeEvent.Rain,
+    };
+
     public GameObject BomberObjectPrefabs;
     public GameObject BomberObject;
     public GameObject WingMisslePrefabs;
     public GameObject UfoPrefabs;
     public GameObject WingMissle;
-    private GameObject Propaganda;
-    private GameObject BuildingIndustry;
-    private GameObject DefenceObject;
-    private GameObject MissleObject;
-    private GameObject MissleOpenObject;
-    private GameObject Airport;
-    private GameObject AirportAttack;
 
-    private GameObject UfoObject;
-    private GameObject DefectorsPrefabs;
-    private GameObject RocketRichPrefabs;
-    private GameObject CrazyCowPrefabs;
+    private GameObject _propaganda;
+    private GameObject _buildingIndustry;
+    private GameObject _defenceObject;
+    private GameObject _missleObject;
+    private GameObject _missleOpenObject;
+    private GameObject _airport;
+    private GameObject _airportAttack;
+    private GameObject _ufoObject;
 
-    private Dictionary<string, bool> VisibleObjList;
+    private readonly Dictionary<GlobalParam.TypeEvent, bool> _visibleObjList =
+        new Dictionary<GlobalParam.TypeEvent, bool>();
 
-    private int Speed = 5;
-
-    bool SetAnglePosition;
+    private bool _setAnglePosition;
 
     // Данные для баллистической траектории ракеты.
-    Vector3 _missleStartPos;
-    bool _missleStartPosInited;
+    private Vector3 _missleStartPos;
+    private bool _missleStartPosInited;
 
-    bool _animationProcess;
-    float _animationTimeProcess;
+    private bool _animationProcess;
+    private float _animationTimeProcess;
+
     public TargetModel MyCity { get; private set; }
-    public TargetModel FiendCity {  get; private set; }
-    
-    List<GameObject> TownList;
+    public TargetModel FiendCity { get; private set; }
+
+    private List<GameObject> _townList;
 
     public void Awake()
     {
-        BuildingIndustry = gameObject.transform.GetChild(0).gameObject;
-        DefenceObject = gameObject.transform.GetChild(1).gameObject;
-        MissleObject = gameObject.transform.GetChild(2).gameObject;
-        Propaganda = gameObject.transform.GetChild(3).gameObject;
-        Airport = gameObject.transform.GetChild(4).gameObject;
-        AirportAttack = gameObject.transform.GetChild(5).gameObject;
-        MissleOpenObject = gameObject.transform.GetChild(6).gameObject;
+        _buildingIndustry = transform.GetChild(0).gameObject;
+        _defenceObject = transform.GetChild(1).gameObject;
+        _missleObject = transform.GetChild(2).gameObject;
+        _propaganda = transform.GetChild(3).gameObject;
+        _airport = transform.GetChild(4).gameObject;
+        _airportAttack = transform.GetChild(5).gameObject;
+        _missleOpenObject = transform.GetChild(6).gameObject;
 
-        BuildingIndustry.SetActive(false);
-        DefenceObject.SetActive(false);
-        MissleObject.SetActive(false);
-        Propaganda.SetActive(false);
-        Airport.SetActive(false);
-        AirportAttack.SetActive(false);
-        MissleOpenObject.SetActive(false);
+        _buildingIndustry.SetActive(false);
+        _defenceObject.SetActive(false);
+        _missleObject.SetActive(false);
+        _propaganda.SetActive(false);
+        _airport.SetActive(false);
+        _airportAttack.SetActive(false);
+        _missleOpenObject.SetActive(false);
 
-        VisibleObjList = new Dictionary<string, bool>();
-        VisibleObjList.Add(GlobalParam.TypeEvent.Bomber.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.AttackBomber.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.AttackMissle.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.Defectors.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.Ufo.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.Baby.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.RocketRich.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.CrazyCow.ToString(), false);
-        VisibleObjList.Add(GlobalParam.TypeEvent.Rain.ToString(), false);
-
+        foreach (GlobalParam.TypeEvent type in TrackedVisibleEvents)
+        {
+            _visibleObjList[type] = false;
+        }
     }
+
     public void SetTargetModel(TargetModel myCity, TargetModel targetBuildingModel)
     {
         MyCity = myCity;
         FiendCity = targetBuildingModel;
 
-        if (FiendCity != null)
+        if (FiendCity != null && _visibleObjList[GlobalParam.TypeEvent.RocketRich] && _ufoObject != null)
         {
-            if (VisibleObjList[GlobalParam.TypeEvent.RocketRich.ToString()])
-            {
-                
-
-                if (UfoObject != null)
-                {
-                    UfoObject.transform.position = GetTarget(MyCity);
-                }
-            }
+            _ufoObject.transform.position = GetTarget(MyCity);
         }
     }
 
     public void UpdateVisibleBuilding(Incident incident)
     {
         GlobalParam.TypeEvent nameCommand = incident.GetName();
-        
 
-        Propaganda.SetActive(nameCommand == GlobalParam.TypeEvent.Propaganda);
-        BuildingIndustry.SetActive(nameCommand == GlobalParam.TypeEvent.Build);
-        DefenceObject.SetActive(nameCommand == GlobalParam.TypeEvent.Defence);
-        MissleObject.SetActive(new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupMissleList, incident));
-        Airport.SetActive(nameCommand == GlobalParam.TypeEvent.Airport);
-        AirportAttack.SetActive(nameCommand == GlobalParam.TypeEvent.AttackAirport);
+        _propaganda.SetActive(nameCommand == GlobalParam.TypeEvent.Propaganda);
+        _buildingIndustry.SetActive(nameCommand == GlobalParam.TypeEvent.Build);
+        _defenceObject.SetActive(nameCommand == GlobalParam.TypeEvent.Defence);
+        _missleObject.SetActive(new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupMissleList, incident));
+        _airport.SetActive(nameCommand == GlobalParam.TypeEvent.Airport);
+        _airportAttack.SetActive(nameCommand == GlobalParam.TypeEvent.AttackAirport);
 
-        VisibleObjList[GlobalParam.TypeEvent.AttackBomber.ToString()] = nameCommand == GlobalParam.TypeEvent.AttackBomber;
-        VisibleObjList[GlobalParam.TypeEvent.AttackMissle.ToString()] = nameCommand == GlobalParam.TypeEvent.AttackMissle;
-        VisibleObjList[GlobalParam.TypeEvent.Defectors.ToString()] = nameCommand == GlobalParam.TypeEvent.Defectors;
-        VisibleObjList[GlobalParam.TypeEvent.Ufo.ToString()] = nameCommand == GlobalParam.TypeEvent.Ufo;
-        VisibleObjList[GlobalParam.TypeEvent.Baby.ToString()] = nameCommand == GlobalParam.TypeEvent.Baby;
-        VisibleObjList[GlobalParam.TypeEvent.RocketRich.ToString()] = nameCommand == GlobalParam.TypeEvent.RocketRich;
-        VisibleObjList[GlobalParam.TypeEvent.CrazyCow.ToString()] = nameCommand == GlobalParam.TypeEvent.CrazyCow;
-        VisibleObjList[GlobalParam.TypeEvent.Rain.ToString()] = nameCommand == GlobalParam.TypeEvent.Rain;
+        SetTrackedVisibility(nameCommand);
 
         if (WingMissle != null)
         {
             WingMissle.SetActive(nameCommand == GlobalParam.TypeEvent.AttackMissle);
-            MissleOpenObject.SetActive(nameCommand == GlobalParam.TypeEvent.AttackMissle);
-
+            _missleOpenObject.SetActive(nameCommand == GlobalParam.TypeEvent.AttackMissle);
         }
 
-        //bomber
-        if (BomberObject != null)
+        UpdateBomberVisibility(incident, nameCommand);
+        UpdateUfoVisibility(incident, nameCommand);
+    }
+
+    /// <summary>
+    /// Обновляет флаги видимости движущихся объектов по текущей команде.
+    /// Флаг бомбардировщика обновляется отдельно в <see cref="UpdateBomberVisibility"/>.
+    /// </summary>
+    private void SetTrackedVisibility(GlobalParam.TypeEvent nameCommand)
+    {
+        _visibleObjList[GlobalParam.TypeEvent.AttackBomber] = nameCommand == GlobalParam.TypeEvent.AttackBomber;
+        _visibleObjList[GlobalParam.TypeEvent.AttackMissle] = nameCommand == GlobalParam.TypeEvent.AttackMissle;
+        _visibleObjList[GlobalParam.TypeEvent.Defectors] = nameCommand == GlobalParam.TypeEvent.Defectors;
+        _visibleObjList[GlobalParam.TypeEvent.Ufo] = nameCommand == GlobalParam.TypeEvent.Ufo;
+        _visibleObjList[GlobalParam.TypeEvent.Baby] = nameCommand == GlobalParam.TypeEvent.Baby;
+        _visibleObjList[GlobalParam.TypeEvent.RocketRich] = nameCommand == GlobalParam.TypeEvent.RocketRich;
+        _visibleObjList[GlobalParam.TypeEvent.CrazyCow] = nameCommand == GlobalParam.TypeEvent.CrazyCow;
+        _visibleObjList[GlobalParam.TypeEvent.Rain] = nameCommand == GlobalParam.TypeEvent.Rain;
+    }
+
+    private void UpdateBomberVisibility(Incident incident, GlobalParam.TypeEvent nameCommand)
+    {
+        if (BomberObject == null)
         {
-            if (new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupBomberList, incident) || nameCommand == GlobalParam.TypeEvent.AttackBomber)
-            {
-                bool vis = true;
-                BomberObject.SetActive(vis);
-                VisibleObjList[GlobalParam.TypeEvent.Bomber.ToString()] = vis;
-            }
-            var bomber = BomberObject.GetComponent<ViewNucklearBomber>();
-
-            if (bomber != null) {
-                
-
-                bomber.SetParam(nameCommand);
-            }
+            return;
         }
 
-        if (nameCommand == GlobalParam.TypeEvent.Ufo
-                || nameCommand == GlobalParam.TypeEvent.Baby
-                || nameCommand == GlobalParam.TypeEvent.CrazyCow
-                || nameCommand == GlobalParam.TypeEvent.RocketRich
-                || nameCommand == GlobalParam.TypeEvent.Defectors
-                || nameCommand == GlobalParam.TypeEvent.AttackMissle
-                || nameCommand == GlobalParam.TypeEvent.Rain
-                )
+        if (new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupBomberList, incident)
+            || nameCommand == GlobalParam.TypeEvent.AttackBomber)
         {
+            BomberObject.SetActive(true);
+            _visibleObjList[GlobalParam.TypeEvent.Bomber] = true;
+        }
 
-            UfoObject.SetActive(true);
-            UFOmodel movePrefabsModel = UfoObject.GetComponent<UFOmodel>();
-            if (nameCommand == GlobalParam.TypeEvent.Ufo)
-            {
-                movePrefabsModel.SetVisible(GlobalParam.TypeEvent.Ufo);
-            }
-            if (nameCommand == GlobalParam.TypeEvent.Baby)
-            {
-                movePrefabsModel.SetVisible(GlobalParam.TypeEvent.Baby);
-            }
-            if (nameCommand == GlobalParam.TypeEvent.CrazyCow)
-            {
-                movePrefabsModel.SetVisible(GlobalParam.TypeEvent.CrazyCow);
-            }
-            if (nameCommand == GlobalParam.TypeEvent.RocketRich)
-            {
-                movePrefabsModel.SetVisible(GlobalParam.TypeEvent.RocketRich);
-            }
-            if (nameCommand == GlobalParam.TypeEvent.Defectors)
-            {
-                movePrefabsModel.SetVisible(GlobalParam.TypeEvent.Defectors);
-            }
-            if (nameCommand == GlobalParam.TypeEvent.Rain)
-            {
-                movePrefabsModel.SetVisible(GlobalParam.TypeEvent.Rain);
-            }
-            if (nameCommand == GlobalParam.TypeEvent.AttackMissle)
-            {
-                movePrefabsModel.SetVisible(incident.SecondIncident.GetName());
-            }
+        ViewNucklearBomber bomber = BomberObject.GetComponent<ViewNucklearBomber>();
+        if (bomber != null)
+        {
+            bomber.SetParam(nameCommand);
+        }
+    }
+
+    private void UpdateUfoVisibility(Incident incident, GlobalParam.TypeEvent nameCommand)
+    {
+        if (!IsUfoCommand(nameCommand))
+        {
+            _ufoObject.SetActive(false);
+            return;
+        }
+
+        _ufoObject.SetActive(true);
+        UFOmodel movePrefabsModel = _ufoObject.GetComponent<UFOmodel>();
+
+        // Для ракеты (AttackMissle) показываем второй инцидент, для остальных — саму команду.
+        GlobalParam.TypeEvent visibleEvent = nameCommand == GlobalParam.TypeEvent.AttackMissle
+            ? incident.SecondIncident.GetName()
+            : nameCommand;
+
+        movePrefabsModel.SetVisible(visibleEvent);
+    }
+
+    private static bool IsUfoCommand(GlobalParam.TypeEvent nameCommand)
+    {
+        switch (nameCommand)
+        {
+            case GlobalParam.TypeEvent.Ufo:
+            case GlobalParam.TypeEvent.Baby:
+            case GlobalParam.TypeEvent.CrazyCow:
+            case GlobalParam.TypeEvent.RocketRich:
+            case GlobalParam.TypeEvent.Defectors:
+            case GlobalParam.TypeEvent.AttackMissle:
+            case GlobalParam.TypeEvent.Rain:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void Update()
+    {
+        if (!_animationProcess)
+        {
+            return;
+        }
+
+        UpdateBomber();
+        UpdateUfoObjects();
+    }
+
+    private void UpdateBomber()
+    {
+        if (!_visibleObjList[GlobalParam.TypeEvent.Bomber])
+        {
+            return;
+        }
+
+        if (_visibleObjList[GlobalParam.TypeEvent.AttackBomber])
+        {
+            new ViewAttackBomber().SendBomberAndWingState(BomberObject,
+                Speed, transform, _animationTimeProcess, _townList, FiendCity);
         }
         else
         {
-            UfoObject.SetActive(false);
+            AnimateBomberOrbit();
         }
-
-
     }
 
-    void Update()
+    /// <summary>
+    /// Вращает бомбардировщик по орбите вокруг здания, предварительно
+    /// выставив начальную позицию и ориентацию (только один раз).
+    /// </summary>
+    private void AnimateBomberOrbit()
     {
-        if (this._animationProcess)
+        if (BomberObject == null)
         {
-            if (VisibleObjList[GlobalParam.TypeEvent.Bomber.ToString()])
-            {
-                if (VisibleObjList[GlobalParam.TypeEvent.AttackBomber.ToString()] == false)
-                {
-                    if (BomberObject != null)
-                    {
-                        if (SetAnglePosition == false)
-                        {
-                            BomberObject.transform.position = new Vector3(Propaganda.transform.position.x, Propaganda.transform.position.y + 1, 0);
+            return;
+        }
 
-                            BomberObject.transform.Rotate(new Vector3(0, 0, 90));
-                            SetAnglePosition = true;
-                        }
+        if (!_setAnglePosition)
+        {
+            BomberObject.transform.position = new Vector3(
+                _propaganda.transform.position.x, _propaganda.transform.position.y + 1, 0);
+            BomberObject.transform.Rotate(new Vector3(0, 0, 90));
+            _setAnglePosition = true;
+        }
 
-                        Vector3 pivot = new Vector3(transform.position.x, transform.position.y, 0);
-                        float speed = 100.0f;
+        Vector3 pivot = new Vector3(transform.position.x, transform.position.y, 0);
+        BomberObject.transform.RotateAround(pivot, Vector3.forward, BomberOrbitSpeed * Time.deltaTime);
+    }
 
+    private void UpdateUfoObjects()
+    {
+        Vector3 targetBomber = GetTarget(FiendCity);
 
-                        // To rotate around the world's up axis
-                        BomberObject.transform.RotateAround(pivot, Vector3.forward, speed * Time.deltaTime);
-                    }
-                }
-                else
-                {
-                    new ViewAttackBomber().SendBomberAndWingState(BomberObject,
-                        Speed, transform, _animationTimeProcess, TownList, FiendCity);
-                }
-            }
+        if (_visibleObjList[GlobalParam.TypeEvent.Defectors])
+        {
+            _ufoObject.transform.position = new WithToInMove().SendWithToInMoveState(
+                _ufoObject.transform.position,
+                Speed, transform, _animationTimeProcess, _townList, false, FiendCity);
+        }
 
-            Vector3 targetBomber = GetTarget(FiendCity);
+        if (_visibleObjList[GlobalParam.TypeEvent.Ufo]
+            || _visibleObjList[GlobalParam.TypeEvent.Baby]
+            || _visibleObjList[GlobalParam.TypeEvent.CrazyCow]
+            || _visibleObjList[GlobalParam.TypeEvent.Rain])
+        {
+            _ufoObject.transform.position = new ViewMoveDeflectors().SendBomberAndWingState(
+                _ufoObject.transform.position,
+                Speed, transform, _animationTimeProcess, _townList, false, GetTarget(MyCity));
+        }
 
-            if (VisibleObjList[GlobalParam.TypeEvent.Defectors.ToString()])
-            {
-                UfoObject.transform.position = new WithToInMove().SendWithToInMoveState(
-                               UfoObject.transform.position,
-                                   Speed, transform, _animationTimeProcess, TownList, false, FiendCity);
-            }
+        if (_visibleObjList[GlobalParam.TypeEvent.AttackMissle])
+        {
+            UpdateAttackMissle(targetBomber);
+        }
 
-            if (VisibleObjList[GlobalParam.TypeEvent.Ufo.ToString()]
-                || VisibleObjList[GlobalParam.TypeEvent.Baby.ToString()]
-                || VisibleObjList[GlobalParam.TypeEvent.CrazyCow.ToString()]
-                || VisibleObjList[GlobalParam.TypeEvent.Rain.ToString()]
-                )
-            {
-                UfoObject.transform.position = new ViewMoveDeflectors().SendBomberAndWingState(
-                UfoObject.transform.position,
-                    Speed, transform, _animationTimeProcess, TownList, false, GetTarget(MyCity));
-            }
-            
+        if (_visibleObjList[GlobalParam.TypeEvent.RocketRich])
+        {
+            Vector3 targetBomberRich = new Vector3(
+                targetBomber.x + UIparam.OutFieldCosmic.x,
+                targetBomber.y + UIparam.OutFieldCosmic.y,
+                targetBomber.z);
 
-            if (VisibleObjList[GlobalParam.TypeEvent.AttackMissle.ToString()]
-                )
-            {
-                // Сохраняем стартовую позицию ракеты один раз при начале полёта.
-                if (!_missleStartPosInited)
-                {
-                    _missleStartPos = UfoObject.transform.position;
-                    _missleStartPosInited = true;
-                }
-
-                // Баллистическая траектория вверх: прямолинейное движение + параболическая добавка по Y.
-                UfoObject.transform.position = SendMissleBallistic(
-                    UfoObject.transform.position,
-                    _missleStartPos,
-                    targetBomber,
-                    Speed);
-
-                // Поворачиваем ракету носом к цели.
-                // missleRotationOffset компенсирует исходную ориентацию спрайта (обычно нос смотрит вверх, поэтому -90).
-                // Если спрайт нарисован иначе - подберите это значение.
-                const float missleRotationOffset = -90f;
-                Vector2 missleDirection = (Vector2)targetBomber - (Vector2)UfoObject.transform.position;
-                if (missleDirection.sqrMagnitude > 0.01f)
-                {
-                    float missleAngle = Mathf.Atan2(missleDirection.y, missleDirection.x) * Mathf.Rad2Deg;
-                    UfoObject.transform.rotation = Quaternion.Euler(Vector3.forward * (missleAngle + missleRotationOffset));
-                }
-            }
-
-            if (VisibleObjList[GlobalParam.TypeEvent.RocketRich.ToString()])
-            {
-                var targetBomberRich = new Vector3(targetBomber.x + UIparam.OutFieldCosmic.x, targetBomber.y + +UIparam.OutFieldCosmic.y, targetBomber.z);
-
-
-                UfoObject.transform.position = new ViewMoveDeflectors().SendBomberAndWingState(UfoObject.transform.position,
-                        Speed, transform, _animationTimeProcess, TownList, false, targetBomberRich);
-            }
+            _ufoObject.transform.position = new ViewMoveDeflectors().SendBomberAndWingState(
+                _ufoObject.transform.position,
+                Speed, transform, _animationTimeProcess, _townList, false, targetBomberRich);
         }
     }
+
+    private void UpdateAttackMissle(Vector3 targetBomber)
+    {
+        // Сохраняем стартовую позицию ракеты один раз при начале полёта.
+        if (!_missleStartPosInited)
+        {
+            _missleStartPos = _ufoObject.transform.position;
+            _missleStartPosInited = true;
+        }
+
+        // Баллистическая траектория вверх: прямолинейное движение + параболическая добавка по Y.
+        _ufoObject.transform.position = SendMissleBallistic(
+            _ufoObject.transform.position,
+            _missleStartPos,
+            targetBomber,
+            Speed);
+
+        // Поворачиваем ракету носом к цели.
+        // missleRotationOffset компенсирует исходную ориентацию спрайта (обычно нос смотрит вверх, поэтому -90).
+        // Если спрайт нарисован иначе — подберите это значение.
+        const float missleRotationOffset = -90f;
+        Vector2 missleDirection = (Vector2)targetBomber - (Vector2)_ufoObject.transform.position;
+        if (missleDirection.sqrMagnitude > 0.01f)
+        {
+            float missleAngle = Mathf.Atan2(missleDirection.y, missleDirection.x) * Mathf.Rad2Deg;
+            _ufoObject.transform.rotation = Quaternion.Euler(Vector3.forward * (missleAngle + missleRotationOffset));
+        }
+    }
+
     // Плавно двигает ракету к цели по небольшой параболической дуге вверх.
-    Vector3 SendMissleBallistic(Vector3 currentPos, Vector3 startPos, Vector3 targetPos, int speed)
+    private Vector3 SendMissleBallistic(Vector3 currentPos, Vector3 startPos, Vector3 targetPos, int speed)
     {
         float step = speed * Time.deltaTime;
 
@@ -308,24 +340,20 @@ public class BuildingCentral : MonoBehaviour
         return nextPos;
     }
 
-    Vector3 GetTarget(TargetModel buildingCentral)
+    private Vector3 GetTarget(TargetModel buildingCentral)
     {
-        if (buildingCentral == null)
-        {
-            return Vector3.zero;
-        }
-        if (buildingCentral.GetTarget()==null)
+        if (buildingCentral == null || buildingCentral.GetTarget() == null)
         {
             return Vector3.zero;
         }
 
-        GameObject cityTown = new SearchTownObject().GetTownViewWithId(buildingCentral.GetTarget(), TownList);
+        GameObject cityTown = new SearchTownObject().GetTownViewWithId(buildingCentral.GetTarget(), _townList);
+        if (cityTown == null)
+        {
+            return Vector3.zero;
+        }
 
-        CityView city = cityTown.GetComponent<CityView>();
-
-        Vector3 targetBomber = cityTown.transform.position;
-
-        return targetBomber;
+        return cityTown.transform.position;
     }
 
     public void ViewStartStateObject(
@@ -334,71 +362,63 @@ public class BuildingCentral : MonoBehaviour
         CountryLider lider,
         Incident CommandIncident)
     {
-
-        this._animationProcess = true;
-        this._animationTimeProcess = Time.time;
-        SetAnglePosition = false;
+        _animationProcess = true;
+        _animationTimeProcess = Time.time;
+        _setAnglePosition = false;
         _missleStartPosInited = false;
 
-
-        this.TownList = townList;
+        _townList = townList;
         CreateObject(CommandIncident.GetName());
 
         DestroyObject(TimeDelete);
         UpdateVisibleBuilding(CommandIncident);
     }
+
     public void ViewEndState()
     {
-        this._animationProcess = false;
+        _animationProcess = false;
         _missleStartPosInited = false;
 
         // Скрываем все движущиеся объекты сразу после завершения хода,
         // чтобы они не оставались видимыми на сцене до отложенного Destroy(TimeDelete).
         if (WingMissle != null) WingMissle.SetActive(false);
         if (BomberObject != null) BomberObject.SetActive(false);
-        if (UfoObject != null) UfoObject.SetActive(false);
+        if (_ufoObject != null) _ufoObject.SetActive(false);
     }
-    private void CreateObject(GlobalParam.TypeEvent NameCommand)
+
+    private void CreateObject(GlobalParam.TypeEvent nameCommand)
     {
-        WingMissle = Instantiate(WingMisslePrefabs, Propaganda.transform.position, Quaternion.identity);
+        WingMissle = Instantiate(WingMisslePrefabs, _propaganda.transform.position, Quaternion.identity);
         WingMissle.transform.parent = transform;
-        BomberObject = Instantiate(BomberObjectPrefabs, Propaganda.transform.position, Quaternion.identity);
+        BomberObject = Instantiate(BomberObjectPrefabs, _propaganda.transform.position, Quaternion.identity);
         BomberObject.transform.parent = transform;
 
         Vector3 startPosition = new Vector3(0, 4, 24);
-        
 
-
-        if (NameCommand == GlobalParam.TypeEvent.Defectors)
+        if (nameCommand == GlobalParam.TypeEvent.Defectors
+            && MyCity != null
+            && MyCity.GetTarget() != null)
         {
-            if (MyCity != null)
-            {
-
-                if (MyCity.GetTarget() != null)
-                {
-                    startPosition = new SearchTownObject().GetTownViewWithId(MyCity.GetTarget(), TownList).transform.position;
-                }
-            }
+            startPosition = new SearchTownObject().GetTownViewWithId(MyCity.GetTarget(), _townList).transform.position;
         }
 
         // Ракета должна вылетать из атакующей страны (позиции здания пропаганды),
         // поэтому без смещения.
-        if (NameCommand == GlobalParam.TypeEvent.AttackMissle)
+        if (nameCommand == GlobalParam.TypeEvent.AttackMissle)
         {
             startPosition = Vector3.zero;
         }
-        
 
-        UfoObject = Instantiate(UfoPrefabs, Propaganda.transform.position + startPosition, Quaternion.identity);
+        _ufoObject = Instantiate(UfoPrefabs, _propaganda.transform.position + startPosition, Quaternion.identity);
     }
-    private void DestroyObject(float TimeDelete)
+
+    private void DestroyObject(float timeDelete)
     {
-        Destroy(WingMissle, TimeDelete);
-        Destroy(BomberObject, TimeDelete);
-        Destroy(UfoObject, TimeDelete);
+        Destroy(WingMissle, timeDelete);
+        Destroy(BomberObject, timeDelete);
+        Destroy(_ufoObject, timeDelete);
 
         WingMissle.SetActive(false);
         BomberObject.SetActive(false);
     }
-
 }
