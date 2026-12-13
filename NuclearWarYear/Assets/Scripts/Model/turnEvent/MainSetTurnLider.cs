@@ -69,7 +69,7 @@ namespace Assets.Scripts.Model
 
                 throw new Exception("not event");
             }
-            Debug.Log("0704   name = " + incident);
+            
             return incident;
         }
     }

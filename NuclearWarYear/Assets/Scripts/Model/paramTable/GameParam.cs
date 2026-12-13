@@ -22,7 +22,7 @@ namespace Assets.Scripts.Model.paramTable
         }
         public void AddRain(CityModel cityFiend)
         {
-            Debug.Log("8109  - FIEND Command  tDamagePo GetNameFiendLider  fu    = " + cityFiend.Name);
+            
             RainList.Add(cityFiend);
         }
         public void ResetRain()

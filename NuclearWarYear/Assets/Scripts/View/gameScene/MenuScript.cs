@@ -472,13 +472,18 @@ public class MenuScript : MonoBehaviour
         {
             foreach (CommandLider commandLider in this._mainModel.GetCommandLiderList(_mainModel._gameParam.CountYear, lider))
             {
-
+                Debug.Log("0608 Ro     " + lider.Name);
+                Debug.Log("0609  - FIEND Command  tDamagePo GetNameFiendLider  = " + commandLider.IncidentCommand);
                 StartCoroutine(TurnOneLider(lider, indexLiderTime, commandLider.IncidentCommand));
                 indexLiderTime++;
             }
 
         }
-        float openWaitTime = waitTime + this.waitTurnTime * _mainModel.CountryLiderList.Count();
+        // openWaitTime считаем по фактическому числу запущенных ходов (indexLiderTime), а не по
+        // числу лидеров: у одного лидера может быть несколько команд (например, добавочная карта-фортуна
+        // или авто-команда после ракеты/бомбардировщика). Иначе меню открывается раньше, чем
+        // последние лидеры успевают отобразиться, и их «теряют».
+        float openWaitTime = waitTime + this.waitTurnTime * indexLiderTime;
 
         StartCoroutine(
             OpenMenu(openWaitTime)
@@ -503,7 +508,7 @@ public class MenuScript : MonoBehaviour
     private IEnumerator TurnOneLider(CountryLider lider, int indexLider, Incident incident)
     {
         yield return new WaitForSeconds(this.waitTime + (this.waitTurnTime * indexLider));
-
+        Debug.Log("0610   na = " + lider.Name);
         incident = _controller.TurnSatisfyOneLider(lider, incident);
 
         this.TacticReal(incident.FullMessage(lider), incident.IdImage,

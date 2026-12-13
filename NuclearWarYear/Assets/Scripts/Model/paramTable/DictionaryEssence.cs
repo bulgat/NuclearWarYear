@@ -137,7 +137,7 @@ public class DictionaryEssence
     }
     public Incident GetIncident(GlobalParam.TypeEvent type)
     {
-        Debug.Log("0608 Rock    " + type+" = "+ (allEssenceList.FirstOrDefault(a => a.Name == type) as Incident));
+        
         return (allEssenceList.FirstOrDefault(a => a.Name == type) as Incident).Copy();
     }
     public Incident BuildIncident(GlobalParam.TypeEvent Name,int Year)
