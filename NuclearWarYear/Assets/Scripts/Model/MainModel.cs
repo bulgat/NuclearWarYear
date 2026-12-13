@@ -14,6 +14,7 @@ using static Assets.Scripts.Model.param.GlobalParam;
 
 public class MainModel
 {
+	/*
 	/// <summary>
 	/// Тип команды, разыгрываемой лидером. Определяет, какой инцидент создаётся
 	/// и какой поток обработки к нему применяется.
@@ -26,7 +27,7 @@ public class MainModel
 		Credit,
 		Incident,
 	}
-
+	*/
 	public List<CountryLider> CountryLiderList;
 	public List<GameObject> CountryLiderPropagandaBuildingList;
 	public List<CityModel> TownList;
@@ -169,14 +170,14 @@ public class MainModel
 	/// все они разрешают лидера и города одинаково и создают <see cref="CommandLider"/>
 	/// с разными именем команды и обработкой.
 	/// </summary>
-	private CommandLider SetPlayerCommand(CountryLider country, TypeEvent nameEvent, PlayerCommandType commandType)
+	private CommandLider SetPlayerCommand(CountryLider country, TypeEvent nameEvent, GlobalParam.TypeEvent commandType)
 	{
 		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
 
 		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
 		CityModel myCity = this.GetAllTownList().Where(a => a.FlagId == country.FlagId).FirstOrDefault();
 
-		bool isIncidentFlow = commandType == PlayerCommandType.Incident;
+		bool isIncidentFlow = commandType == GlobalParam.TypeEvent.None;
 
 		// Пропаганда/строительство/защита целятся во враждебного лидера лидера-инициатора,
 		// а разыгрываемая карта-инцидент — в лидера города-цели.
@@ -185,20 +186,21 @@ public class MainModel
 			: countryLider.FiendLider;
 
 		CommandLider commandLider = new CommandLider(
-			GetCommandEvent(commandType, nameEvent),
-			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
+			//GetCommandEvent(commandType, nameEvent),
+            commandType,
+            countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
 			GetFutureYear(),
 			new TargetCityModel(enemyTownCity, myCity, fiendLider),
 			countryLider);
 
 		// Разыгранная защитная карта (Grain/Metal/Peace/HeavyDefence) должна быть израсходована,
 		// хотя команда механически выполняется как Defence.
-		if (commandType == PlayerCommandType.Defence)
+		if (commandType == GlobalParam.TypeEvent.Defence)
 		{
 			commandLider.SetPlayedCardName(nameEvent);
 		}
 
-		if (commandType == PlayerCommandType.Credit)
+		if (commandType == GlobalParam.TypeEvent.Credit)
 		{
 			ApplyCreditCommand(commandLider);
 		}
@@ -213,7 +215,7 @@ public class MainModel
 
 		return commandLider;
 	}
-
+	/*
 	private static TypeEvent GetCommandEvent(PlayerCommandType commandType, TypeEvent nameEvent)
 	{
 		switch (commandType)
@@ -230,21 +232,21 @@ public class MainModel
 				return nameEvent;
 		}
 	}
-
+	*/
 	/// <summary>
 	/// Поток обработки нейтральных команд (пропаганда/строительство/защита):
 	/// разыгрывает случайное событие-«фортуну» и формирует список команд через
 	/// <see cref="ActionCommandHelper"/>, после чего списывает стоимость карты.
 	/// </summary>
-	private void ApplyActionCommand(CommandLider commandLider, CountryLider countryLider, PlayerCommandType commandType)
+	private void ApplyActionCommand(CommandLider commandLider, CountryLider countryLider, GlobalParam.TypeEvent commandType)
 	{
 		ResetActionCheckVictory();
 
 		// Строительство — нейтральная команда: фортуна не показывает враждебного лидера,
 		// а действие выполняется от имени самого лидера.
-		bool fortuneShowFiend = commandType != PlayerCommandType.Build
+		bool fortuneShowFiend = commandType != GlobalParam.TypeEvent.Build
 			&& countryLider.FlagId != GetCurrenPlayer().FlagId;
-		int actionFlagId = commandType == PlayerCommandType.Build
+		int actionFlagId = commandType == GlobalParam.TypeEvent.Build
 			? countryLider.FlagId
 			: GetCurrenPlayer().FlagId;
 
@@ -321,29 +323,33 @@ public class MainModel
 
 	public void SetPropagandPlayer(CountryLider country)
 	{
-		SetPlayerCommand(country, default, PlayerCommandType.Propaganda);
+		SetPlayerCommand(country, default, GlobalParam.TypeEvent.Propaganda);
 	}
 
 	public void SetBuildingPlayer(CountryLider countryLider)
 	{
-		SetPlayerCommand(countryLider, default, PlayerCommandType.Build);
+		SetPlayerCommand(countryLider, default, GlobalParam.TypeEvent.Build);
 	}
 
 	public void SetDefencePlayer(CountryLider country, TypeEvent nameEvent)
 	{
-		SetPlayerCommand(country, nameEvent, PlayerCommandType.Defence);
+		SetPlayerCommand(country, nameEvent, GlobalParam.TypeEvent.Defence);
 	}
 
 	public void SetCreditPlayer(CountryLider country, Incident cardAction)
 	{
 		// Кредит создаёт команду на будущий ход, которая выдаст лидеру две случайные карты.
-		SetPlayerCommand(country, cardAction.GetName(), PlayerCommandType.Credit);
+		SetPlayerCommand(country, cardAction.GetName(), GlobalParam.TypeEvent.Credit);
 	}
-
+    public void SetHackerPlayer(CountryLider country, Incident cardAction)
+    {
+        Debug.Log("0609 Состояние переключа : ");
+        Debug.Log("0610   SelectLiderScene   нельзя выбрать боль  лидеров");
+    }
 
     public CommandLider SetCommandIncident(CountryLider country, TypeEvent nameEvent)
 	{
-		return SetPlayerCommand(country, nameEvent, PlayerCommandType.Incident);
+		return SetPlayerCommand(country, nameEvent, GlobalParam.TypeEvent.None);
     }
 
 	public void SetMisslePlayer(CountryLider country, TypeEvent nameEvent) {

@@ -25,7 +25,10 @@ public class Controller
     {
         _mainModel.SetCreditPlayer(country, cardAction);
     }
-
+    public void Hacker(CountryLider country, Incident cardAction)
+    {
+        _mainModel.SetHackerPlayer(country, cardAction);
+    }
     public void Building(CountryLider country)
     {
         _mainModel.SetBuildingPlayer(country);

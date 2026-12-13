@@ -71,7 +71,10 @@ public class DictionaryEssence
             "Очень выгодный кредит, фактически даром, можно обменять на две карточки ",new DamageParam(0, 23), false,
             new EventFortuneIncident(GlobalParam.TypeEvent.Credit, 30),"",
             false,1),
-
+        new Incident(GlobalParam.TypeEvent.Hacker, GlobalParam.TypeEvent.Incident, 25,
+            "Узнать информацию о противнике",new DamageParam(0, 24), false,
+            new EventFortuneIncident(GlobalParam.TypeEvent.Hacker, 30),"",
+            false,1),
 
         new Incident(GlobalParam.TypeEvent.Build, GlobalParam.TypeEvent.Incident, 14, 
             "Производство вооружения ",new DamageParam(0, 6), false,

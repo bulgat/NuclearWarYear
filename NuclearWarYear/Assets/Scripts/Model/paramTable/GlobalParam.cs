@@ -27,7 +27,7 @@ namespace Assets.Scripts.Model.param
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Defence),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Credit)
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Hacker)
         };
 
         public static List<TypeEvent> GroupDefenceList = new List<TypeEvent>()
@@ -50,7 +50,7 @@ namespace Assets.Scripts.Model.param
             Build, Bomber, HeavyBomber, 
             Defence, HeavyDefence, Peace, Grain, Metal,
             Propaganda, Ufo, Baby, RocketRich,
-            CrazyCow, Credit,
+            CrazyCow, Credit, Hacker,
             Defectors, Missle, HeavyMissle, SuperMissle,MegaMissle,
             AttackBomber, AttackMissle, Airport, AttackAirport, Incident, Rain, None
         }

@@ -36,7 +36,6 @@ public class SelectLiderOne : MonoBehaviour
 
     void OnToggleChanged(bool isOn)
     {
-        Debug.Log("Состояние переключателя: " + isOn);
         _changeSelect(_scenarioLider.Id, isOn);
     }
 

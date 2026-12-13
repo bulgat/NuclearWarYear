@@ -56,7 +56,7 @@ public class SelectLiderScene : MonoBehaviour
                 {
                     selectLiderOne.toggle.SetIsOnWithoutNotify(false);
                 }
-                Debug.Log("0610   SelectLiderScene   нельзя выбрать больше " + MaxSelectLider + " лидеров");
+                
                 return;
             }
             _selectedLiderIdList.Add(id);

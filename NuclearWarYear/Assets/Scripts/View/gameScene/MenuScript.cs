@@ -664,8 +664,15 @@ public class MenuScript : MonoBehaviour
             CanvasReportWindow(cardAction.GetMessage(), idImageEvent);
             _controller.Credit(_mainModel.GetCurrenFlagPlayer(), cardAction);
         }
-            // Карта разыграна — помечаем её использованной в этом ходу.
-            _playedCardList.Add(cardAction);
+        if (cardAction.GetName() == GlobalParam.TypeEvent.Hacker)
+        {
+
+            Debug.Log("0601 Count  Town " + cardAction.GetMessage() + " GetTarget  " + idImageEvent);
+            CanvasReportWindow(cardAction.GetMessage(), idImageEvent);
+            _controller.Hacker(_mainModel.GetCurrenFlagPlayer(), cardAction);
+        }
+        // Карта разыграна — помечаем её использованной в этом ходу.
+        _playedCardList.Add(cardAction);
 
         if (cardAction.Mortal)
         {

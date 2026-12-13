@@ -636,7 +636,7 @@ TextureImporter:
         width: 141
         height: 142
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -644,6 +644,27 @@ TextureImporter:
       bones: []
       spriteID: 7746d34a2d64fda4d8df8a7db29056c2
       internalID: 1566312131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconRacket 1_22
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 1
+        width: 144
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7731a0aedfc88643998b286a5744707
+      internalID: -1838378369
       vertices: []
       indices: 
       edges: []
@@ -674,6 +695,7 @@ TextureImporter:
       IconRacket 1_2: 6685342859469625371
       IconRacket 1_20: -1899919027
       IconRacket 1_21: 1566312131
+      IconRacket 1_22: -1838378369
       IconRacket 1_3: -3677860423627731794
       IconRacket 1_4: -2619361612633498010
       IconRacket 1_5: -5808162105275420530
