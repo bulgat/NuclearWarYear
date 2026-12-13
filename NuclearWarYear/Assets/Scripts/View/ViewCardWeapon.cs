@@ -1,33 +1,114 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using Assets.Scripts.Model.param;
-using Assets.Scripts.Model;
 using Assets.Scripts.Model.paramTable;
 using TMPro;
-public class ViewCardWeapon : MonoBehaviour,IPointerClickHandler
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// <summary>
+/// Карта оружия (инцидента) на игровом столе.
+/// Отвечает за отображение данных инцидента, реакцию на клик
+/// и анимацию перемещения разыгранной карты в центр стола.
+/// </summary>
+public class ViewCardWeapon : MonoBehaviour, IPointerClickHandler
 {
-    private Incident _incident;
+    // Максимальный случайный наклон карты при перемещении в центр, градусы.
+    private const float RandomTiltDegrees = 8f;
+    // Длительность анимации перемещения карты, секунды.
+    private const float MoveDurationSeconds = 0.3f;
+    // Индекс дочернего объекта, на котором расположена иконка карты.
+    private const int IconCardChildIndex = 1;
+    // Прозрачность карты, уже разыгранной в текущем ходу.
+    private static readonly Color PlayedColor = new Color(1f, 1f, 1f, 0.35f);
+
     public Text Text;
     public TextMeshProUGUI TextCost;
-    System.Action<Incident> callback;
-    System.Action<Incident> refreshViewCallback;
-    private List<Sprite> IconCardList;
     public Image SpriteIcon;
-    void Start()
-    {
 
+    private Incident _incident;
+    private System.Action<Incident> _callback;
+    private System.Action<Incident> _refreshViewCallback;
+
+    /// <summary>
+    /// Совпадает ли карта с указанным инцидентом по ссылке (одна и та же карта).
+    /// </summary>
+    public bool IsSameIncident(Incident incident)
+    {
+        return ReferenceEquals(_incident, incident);
+    }
+
+    /// <summary>
+    /// Совпадает ли карта с указанным инцидентом по имени и иконке.
+    /// Используется для вечных карт (Build/Propaganda), которые пересоздаются.
+    /// </summary>
+    public bool MatchesIncident(Incident incident)
+    {
+        return incident != null && _incident != null
+            && incident.GetName() == _incident.GetName()
+            && incident.GetImageId() == _incident.GetImageId();
+    }
+
+    /// <summary>
+    /// Заполняет карту данными инцидента: название, урон, стоимость и иконку.
+    /// </summary>
+    public void SetParam(List<Sprite> iconCardList, Incident incident)
+    {
+        if (incident == null)
+        {
+            return;
+        }
+
+        Debug.Log("0602    Lid   " + incident.Name + "=" + incident.GetImageId());
+
+        Text.text = incident.GetName().ToString() + (incident.Damage > 0 ? " Damage: " + incident.Damage : "");
+        TextCost.text = incident.Cost.ToString();
+
+        var iconCard = gameObject.transform.GetChild(IconCardChildIndex);
+        ViewIconCard viewIconCard = iconCard.GetComponent<ViewIconCard>();
+        viewIconCard.SetParam(iconCardList, incident.GetImageId());
+
+        _incident = incident;
+    }
+
+    /// <summary>
+    /// Визуально помечает карту как разыгранную (приглушает её),
+    /// чтобы игрок видел, какие карты уже потрачены в текущем ходу.
+    /// </summary>
+    public void SetPlayed(bool played)
+    {
+        Color color = played ? PlayedColor : Color.white;
+
+        if (Text != null)
+        {
+            Text.color = color;
+        }
+        if (TextCost != null)
+        {
+            TextCost.color = color;
+        }
+        if (SpriteIcon != null)
+        {
+            SpriteIcon.color = color;
+        }
+    }
+
+    public void SetCallback(System.Action<Incident> callback)
+    {
+        _callback = callback;
+    }
+
+    public void SetRefreshViewCallback(System.Action<Incident> refreshViewCallback)
+    {
+        _refreshViewCallback = refreshViewCallback;
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        
-        this.callback(this._incident);
+        _callback?.Invoke(_incident);
         // Пересобираем раскладку карт: RefreshViewCard разложит все разыгранные
         // в этом ходу карты в центр стола со сдвигом.
-        this.refreshViewCallback?.Invoke(this._incident);
+        _refreshViewCallback?.Invoke(_incident);
     }
 
     public void AnimateToCenter()
@@ -44,94 +125,33 @@ public class ViewCardWeapon : MonoBehaviour,IPointerClickHandler
         StartCoroutine(MoveCardToCenter(offsetX));
     }
 
-    /// <summary>
-    /// Совпадает ли карта с указанным инцидентом по ссылке (одна и та же карта).
-    /// </summary>
-    public bool IsSameIncident(Incident incident)
+    private IEnumerator MoveCardToCenter(float offsetX)
     {
-        return ReferenceEquals(_incident, incident);
-    }
-
-    public bool MatchesIncident(Incident incident)
-    {
-        return incident != null && _incident != null
-            && incident.GetName() == _incident.GetName()
-            && incident.GetImageId() == _incident.GetImageId();
-    }
-
-    IEnumerator MoveCardToCenter(float offsetX)
-    {
-        Vector3 startPos = gameObject.transform.position;
+        Transform card = gameObject.transform;
+        Vector3 startPos = card.position;
         Vector3 targetPos = new Vector3(Screen.width * 0.5f + offsetX, Screen.height * 0.5f, startPos.z);
-        Vector3 startScale = gameObject.transform.localScale;
+        Vector3 startScale = card.localScale;
         Vector3 targetScale = UIparam.CardSelectScale;
-        Quaternion startRot = gameObject.transform.rotation;
+        Quaternion startRot = card.rotation;
         // Рандомный лёгкий поворот.
-        Quaternion targetRot = startRot * Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-8f, 8f));
+        Quaternion targetRot = startRot * Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-RandomTiltDegrees, RandomTiltDegrees));
 
-        float duration = 0.3f;
         float elapsed = 0f;
-        while (elapsed < duration)
+        while (elapsed < MoveDurationSeconds)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
+            float t = Mathf.Clamp01(elapsed / MoveDurationSeconds);
             // Плавная кривая (ease-out).
             t = 1f - Mathf.Pow(1f - t, 3f);
 
-            gameObject.transform.position = Vector3.Lerp(startPos, targetPos, t);
-            gameObject.transform.localScale = Vector3.Lerp(startScale, targetScale, t);
-            gameObject.transform.rotation = Quaternion.Lerp(startRot, targetRot, t);
+            card.position = Vector3.Lerp(startPos, targetPos, t);
+            card.localScale = Vector3.Lerp(startScale, targetScale, t);
+            card.rotation = Quaternion.Lerp(startRot, targetRot, t);
             yield return null;
         }
 
-        gameObject.transform.position = targetPos;
-        gameObject.transform.localScale = targetScale;
-        gameObject.transform.rotation = targetRot;
-    }
-    public void SetParam( List<Sprite> iconCardList, Incident incident)
-    {
-        Debug.Log("0602    Lid   " + incident.Name+"="+ incident.GetImageId());
-        if (incident != null)
-        {
-            Text.text = incident.GetName().ToString() +(incident.Damage>0 ? " Damage: " + incident.Damage:"");
-            
-            TextCost.text = incident.Cost.ToString();
-
-            var iconCard = gameObject.transform.GetChild(1);
-            ViewIconCard viewIconCard = iconCard.GetComponent<ViewIconCard>();
-
-            viewIconCard.SetParam(iconCardList, incident.GetImageId());
-            
-            this._incident = incident;
-        }
-    }
-    /// <summary>
-    /// Визуально помечает карту как разыгранную (приглушает её),
-    /// чтобы игрок видел, какие карты уже потрачены в текущем ходу.
-    /// </summary>
-    public void SetPlayed(bool played)
-    {
-        Color color = played ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
-
-        if (Text != null)
-        {
-            Text.color = color;
-        }
-        if (TextCost != null)
-        {
-            TextCost.color = color;
-        }
-        if (SpriteIcon != null)
-        {
-            SpriteIcon.color = color;
-        }
-    }
-    public void SetCallback(System.Action<Incident> Callback)
-    {
-        this.callback = Callback;
-    }
-    public void SetRefreshViewCallback(System.Action<Incident> RefreshViewCallback)
-    {
-        this.refreshViewCallback = RefreshViewCallback;
+        card.position = targetPos;
+        card.localScale = targetScale;
+        card.rotation = targetRot;
     }
 }
