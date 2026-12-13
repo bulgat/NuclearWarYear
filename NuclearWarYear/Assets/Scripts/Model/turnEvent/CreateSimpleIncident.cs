@@ -178,6 +178,14 @@ namespace Assets.Scripts.Model.turnEvent
                         enemylider));
                     lider.SetCommandRealise(incident);
                     break;
+                case GlobalParam.TypeEvent.Credit:
+                    incident.SetReleaseMessage(turnEventExecute.ShowFiend);
+                    incident.SetPopulationEvent(new StateAddPopulation(message, incident.GetDamage(),
+                        myCity, cityFiend, enemylider));
+                    // Кредит выдаёт карты, приложенные к команде в MainModel.SetCreditPlayer.
+                    lider.AddMissle(mainModel.GetCommandLider(CountYear, lider).GetMissle());
+                    lider.SetCommandRealise(incident);
+                    break;
                 default:
                     break;
             }

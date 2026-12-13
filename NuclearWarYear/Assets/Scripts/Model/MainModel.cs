@@ -23,6 +23,7 @@ public class MainModel
 		Propaganda,
 		Build,
 		Defence,
+		Credit,
 		Incident,
 	}
 
@@ -197,7 +198,11 @@ public class MainModel
 			commandLider.SetPlayedCardName(nameEvent);
 		}
 
-		if (isIncidentFlow)
+		if (commandType == PlayerCommandType.Credit)
+		{
+			ApplyCreditCommand(commandLider);
+		}
+		else if (isIncidentFlow)
 		{
 			ApplyIncidentCommand(commandLider, countryLider);
 		}
@@ -219,6 +224,8 @@ public class MainModel
 				return TypeEvent.Build;
 			case PlayerCommandType.Defence:
 				return TypeEvent.Defence;
+			case PlayerCommandType.Credit:
+				return TypeEvent.Credit;
 			default:
 				return nameEvent;
 		}
@@ -277,6 +284,41 @@ public class MainModel
 			this);
 	}
 
+	// Количество карт, которые команда-кредит выдаёт лидеру.
+	private const int CreditCardCount = 2;
+
+	// Пул карт, из которого кредит выбирает случайные карточки.
+	private static readonly TypeEvent[] CreditCardPool =
+	{
+		TypeEvent.Missle, TypeEvent.HeavyMissle, TypeEvent.SuperMissle, TypeEvent.MegaMissle,
+		TypeEvent.Bomber, TypeEvent.HeavyBomber, TypeEvent.Defence, TypeEvent.HeavyDefence,
+	};
+
+	/// <summary>
+	/// Поток обработки команды-кредита: кладёт команду в стек на будущий год,
+	/// приложив к ней случайные карты. На следующем ходу они будут выданы лидеру
+	/// (обрабатывается при розыгрыше события).
+	/// </summary>
+	private void ApplyCreditCommand(CommandLider commandLider)
+	{
+		commandLider.AddMissle(CreateRandomCreditCards(CreditCardCount));
+		MainStackCommandLiderList.Add(commandLider);
+	}
+
+	/// <summary>
+	/// Возвращает список из <paramref name="count"/> случайных карт-оружий.
+	/// </summary>
+	private static List<Incident> CreateRandomCreditCards(int count)
+	{
+		List<Incident> cards = new List<Incident>(count);
+		for (int i = 0; i < count; i++)
+		{
+			TypeEvent card = CreditCardPool[UnityEngine.Random.Range(0, CreditCardPool.Length)];
+			cards.Add(new DictionaryEssence().GetIncident(card));
+		}
+		return cards;
+	}
+
 	public void SetPropagandPlayer(CountryLider country)
 	{
 		SetPlayerCommand(country, default, PlayerCommandType.Propaganda);
@@ -294,8 +336,9 @@ public class MainModel
 
 	public void SetCreditPlayer(CountryLider country, Incident cardAction)
 	{
-        Debug.Log("0655  b   SECOND = ");
-    }
+		// Кредит создаёт команду на будущий ход, которая выдаст лидеру две случайные карты.
+		SetPlayerCommand(country, cardAction.GetName(), PlayerCommandType.Credit);
+	}
 
 
     public CommandLider SetCommandIncident(CountryLider country, TypeEvent nameEvent)
