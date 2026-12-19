@@ -176,18 +176,15 @@ public class MenuScript : MonoBehaviour
         this.CardButtonList.Clear();
         //CardWeapon
 
-        //List<IWeapon> missleList = _mainModel.GetEternalWeapon();
-        List<IWeapon> missleList = _mainModel.GetPlayerCardList();
+        //List<IWeapon> missleList = _mainModel.GetPlayerCardList();
 
-        //missleList.AddRange(_mainModel.GetCurrentWeapon());
-
-        float sizeWidth = (Screen.width/3) / missleList.Count;
+        float sizeWidth = (Screen.width/3) / _mainModel.GetPlayerCardList().Count;
 
         
         if (_mainModel.VisibleCardLaunchWeapon())
         {
             int count = 0;
-            foreach (Incident incident in missleList)
+            foreach (Incident incident in _mainModel.GetPlayerCardList())
             {
                 
                 GameObject CardWing = Instantiate(Card, new Vector2(10 + (count * sizeWidth), Screen.height / UIparam.CardCoefHeight), Quaternion.identity);
@@ -451,7 +448,6 @@ public class MenuScript : MonoBehaviour
         turnButton.enabled = true;
         _controller.TurnAi();
         //Ходы игроков.
-        //Все игроки сходили?
 
         if (this._mainModel.EveryonePlayerWent() == false)
         {
@@ -474,7 +470,6 @@ public class MenuScript : MonoBehaviour
         {
             foreach (CommandLider commandLider in this._mainModel.GetCommandLiderList(_mainModel._gameParam.CountYear, lider))
             {
-                Debug.Log("0608 Ro     " + lider.Name);
                 Debug.Log("0609  - FIEND Command  tDamagePo GetNameFiendLider  = " + commandLider.IncidentCommand);
                 StartCoroutine(TurnOneLider(lider, indexLiderTime, commandLider.IncidentCommand));
                 indexLiderTime++;
