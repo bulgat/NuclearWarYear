@@ -595,20 +595,22 @@ public class MenuScript : MonoBehaviour
 
     void ClickCardPlayer(Incident cardAction)
     {
-        
-
         int idImageEvent = cardAction.GetImageId();
+
+        // Повторный клик по уже выбранной карте отменяет выбор: карта убирается
+        // из списка разыгранных и возвращается из центра стола обратно в руку.
+        if (_playedCardList.Contains(cardAction))
+        {
+            _playedCardList.Remove(cardAction);
+            CanvasReportWindow("Выбор карты отменён", idImageEvent);
+            return;
+        }
+
+        // Сбрасываем раскладку карт в руку перед розыгрышем новой карты.
         foreach (var item in this.CardButtonList)
         {
             item.transform.localScale = UIparam.CardScale;
             item.transform.position = new Vector2(item.transform.position.x, Screen.height / UIparam.CardCoefHeight);
-        }
-
-        // Одну и ту же карту оружия нельзя разыграть дважды за ход.
-        if (_playedCardList.Contains(cardAction))
-        {
-            CanvasReportWindow("Эта карта уже разыграна в этом ходу", idImageEvent);
-            return;
         }
 
         // Игрок разыгрывает карты до тех пор, пока хватает запаса энергии.

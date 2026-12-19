@@ -78,7 +78,7 @@ public class ViewCardWeapon : MonoBehaviour, IPointerClickHandler
     public void SetPlayed(bool played)
     {
         /*
-        Debug.Log("0055  -   i   = "  );
+
         Color color = played ? PlayedColor : Color.white;
 
         if (Text != null)
