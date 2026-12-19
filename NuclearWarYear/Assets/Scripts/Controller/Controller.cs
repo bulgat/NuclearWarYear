@@ -91,4 +91,8 @@ public class Controller
     {
         _mainModel._preparedTurnPlayer.ChangeEnergyCard(cost);
     }
+    public void RefundEnergyCard(Incident card)
+    {
+        _mainModel.RefundEnergyCard(card);
+    }
 }

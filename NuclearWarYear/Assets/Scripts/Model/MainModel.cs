@@ -352,10 +352,24 @@ public class MainModel
     }
 	
 	public void SetBomberPlayer(CountryLider country, TypeEvent nameEvent) {
-        Debug.Log("0609 Состояние переклю  : "+ nameEvent);
-        CommandLider commandLider = SetCommandIncident(country, nameEvent);
-        _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
-    }
+	       Debug.Log("0609 Состояние переклю  : "+ nameEvent);
+	       CommandLider commandLider = SetCommandIncident(country, nameEvent);
+	       _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
+	   }
+
+	/// <summary>
+	/// Возвращает игроку энергию, списанную за карту при её выборе.
+	/// Используется, когда игрок повторным кликом отменяет выбор карты.
+	/// Учёт и трата энергии ведутся только здесь, в модели (MainModel).
+	/// </summary>
+	public void RefundEnergyCard(Incident card)
+	{
+		if (card == null)
+		{
+			return;
+		}
+		_preparedTurnPlayer.ChangeEnergyCard(-card.Cost);
+	}
 
 	public void SetLiderTargetPlayer(int FlagId) {
 		CountryLider liderPlayer = new LiderHelperOne().GetLiderOne(this.CountryLiderList, this.GetCurrenPlayer().FlagId);

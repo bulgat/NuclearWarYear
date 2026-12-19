@@ -598,10 +598,13 @@ public class MenuScript : MonoBehaviour
         int idImageEvent = cardAction.GetImageId();
 
         // Повторный клик по уже выбранной карте отменяет выбор: карта убирается
-        // из списка разыгранных и возвращается из центра стола обратно в руку.
+        // из списка разыгранных, возвращается из центра стола в руку, а энергия,
+        // списанная за неё, возвращается игроку (учёт энергии — в модели MainModel).
         if (_playedCardList.Contains(cardAction))
         {
             _playedCardList.Remove(cardAction);
+            _controller.RefundEnergyCard(cardAction);
+            RefreshInfoPlayer();
             CanvasReportWindow("Выбор карты отменён", idImageEvent);
             return;
         }
