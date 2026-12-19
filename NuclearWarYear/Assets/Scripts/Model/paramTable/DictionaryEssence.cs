@@ -145,7 +145,7 @@ public class DictionaryEssence
     }
     public Incident BuildIncident(GlobalParam.TypeEvent Name,int Year)
     {
-   
+        Debug.Log("0055  -   i fl  = "+ Name);
         Incident incident = (allEssenceList.FirstOrDefault(a => a.Name == Name) as Incident).Copy();
         
         incident.SetYear(Year);

@@ -159,7 +159,8 @@ public class MainModel
 	/// </summary>
 	private CommandLider SetPlayerCommand(CountryLider country, TypeEvent nameEvent, GlobalParam.TypeEvent commandType)
 	{
-		CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
+        Debug.Log("179   com Lid DEAD ROCK  GetDefence  typ  = " + nameEvent+" = "+ commandType);
+        CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
 
 		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
 		CityModel myCity = this.GetAllTownList().Where(a => a.FlagId == country.FlagId).FirstOrDefault();
@@ -172,10 +173,15 @@ public class MainModel
 			? new LiderHelperOne().GetLiderOne(CountryLiderList, enemyTownCity.FlagId)
 			: countryLider.FiendLider;
 
+		// Имя события команды: для потока разыгранной карты-инцидента (commandType == None)
+		// берём имя самой карты (nameEvent), а для остальных команд — их тип. Раньше сюда
+		// всегда передавался commandType, из-за чего для ракет/бомбардировщиков приходил
+		// GlobalParam.TypeEvent.None и BuildIncident падал с NullReferenceException.
+		GlobalParam.TypeEvent commandEventName = isIncidentFlow ? nameEvent : commandType;
+
 		CommandLider commandLider = new CommandLider(
-			//GetCommandEvent(commandType, nameEvent),
-            commandType,
-            countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
+		          commandEventName,
+		          countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
 			GetFutureYear(),
 			new TargetCityModel(enemyTownCity, myCity, fiendLider),
 			countryLider);
@@ -327,7 +333,7 @@ public class MainModel
 	}
     public void SetHackerPlayer(CountryLider country, Incident cardAction)
     {
-        Debug.Log("0609 Состояние переключа : ");
+        
         Debug.Log("0610   SelectLiderScene   нельзя выбрать боль  лидеров");
         // Карта Hacker создаёт команду на будущий ход. Команда не меняет население:
         // на следующем ходу MenuScript.TurnOneLider исполнит её и автоматически
@@ -346,7 +352,7 @@ public class MainModel
     }
 	
 	public void SetBomberPlayer(CountryLider country, TypeEvent nameEvent) {
-
+        Debug.Log("0609 Состояние переклю  : "+ nameEvent);
         CommandLider commandLider = SetCommandIncident(country, nameEvent);
         _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
     }

@@ -753,7 +753,7 @@ public class MenuScript : MonoBehaviour
     }
     void ButtonNewPaper()
     {
-        Debug.Log("0055  -   i flag = "  );
+        
         GameObject CanResPlayer = Instantiate(NewPaperPrefabs, new Vector2(100, 100), Quaternion.identity);
         ViewNewPaperMethod viewResourceMethod = CanResPlayer.GetComponent<ViewNewPaperMethod>();
         viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, _mainModel.GetCurrenFlagPlayer());
