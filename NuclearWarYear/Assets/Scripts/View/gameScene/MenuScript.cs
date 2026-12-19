@@ -113,7 +113,7 @@ public class MenuScript : MonoBehaviour
 
         _targetNuclearMap = new Vector3(0, 0, 0);
 
-        ButtonResource.onClick.AddListener(() => ButtonResourceMethod());
+        ButtonResource.onClick.AddListener(() => ButtonResourceMethod(_mainModel.GetCurrenFlagPlayer()));
 
         TurnButton.onClick.AddListener(() => TurnButtonMethod(TurnButton));
 
@@ -405,14 +405,15 @@ public class MenuScript : MonoBehaviour
         }
     }
 
-    void ButtonResourceMethod()
+    void ButtonResourceMethod(CountryLider countryLider)
     {
+        //_mainModel.GetCurrenFlagPlayer()
         Debug.Log("0610   SelectLiderS    "  );
         GameObject CanResPlayer = Instantiate(CanResPlayerPrefabs, new Vector2(100, 100), Quaternion.identity);
         CanResPlayer.transform.parent = panelMain.transform;
         ViewResourcуBase viewResourceMethod = CanResPlayer.GetComponent<ViewResourcуBase>();
 
-        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, _mainModel.GetCurrenFlagPlayer());
+        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, countryLider);
     }
 
     void RefreshPlayerView()
@@ -509,14 +510,13 @@ public class MenuScript : MonoBehaviour
     private IEnumerator TurnOneLider(CountryLider lider, int indexLider, Incident incident)
     {
         yield return new WaitForSeconds(this.waitTime + (this.waitTurnTime * indexLider));
-        Debug.Log("0610   na = " + lider.Name);
 
         // Карта Hacker создаёт команду, которая на следующем ходу автоматически
         // открывает модальное окно с информацией о противнике. Команда не меняет
         // население, поэтому обычный поток исполнения для неё пропускаем.
         if (incident != null && incident.GetName() == GlobalParam.TypeEvent.Hacker)
         {
-            ButtonResourceMethod();
+            ButtonResourceMethod(_mainModel.GetCurrenFlagPlayer().FiendLider);
             yield break;
         }
 

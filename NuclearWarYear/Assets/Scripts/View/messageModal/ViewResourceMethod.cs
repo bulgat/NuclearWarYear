@@ -18,7 +18,7 @@ namespace Assets.Scripts.View
             CountryLider countryLider
             )
         {
-            Debug.Log("0056   SecondInci = " );
+            Debug.Log("0056   Second  = " + countryLider.GetAllWeapon().Count);
 
 
             //CountryLider liderPlayer = _mainModel.GetCurrenFlagPlayer();
