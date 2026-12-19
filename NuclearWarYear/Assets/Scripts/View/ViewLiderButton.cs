@@ -45,7 +45,6 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
         this.FlagImageList = flagImageList;
         _scenarioLider = scenarioLider;
         _allImage_ar = GetComponentsInChildren<Image>();
-        //this.IconCircleReadyList = null;
         CircleReadyAttack(null);
     }
     public void LiderPierce()

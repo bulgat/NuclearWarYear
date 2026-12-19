@@ -8,9 +8,9 @@ namespace Assets.Scripts.View
 {
     public class ViewLiderHelper
     {
-        public int GetNumberSpriteLider(int indexLider,int Mood)
+        public int GetNumberSpriteLider(int GraphicId, int Mood)
         {
-            return (indexLider * 8) + Mood;
+            return (GraphicId * 8) + Mood;
         }
         
     }

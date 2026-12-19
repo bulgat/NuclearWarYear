@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
+using Assets.Scripts.Model.param;
 
 namespace Assets.Scripts.View
 {
@@ -17,7 +18,7 @@ namespace Assets.Scripts.View
             MainModel _mainModel)
         {
 
-            Debug.Log("0055  -   inc flagId = " + _mainModel.GetCurrenFlagPlayer().Name);
+            
 
             CountryLider liderPlayer = _mainModel.GetCurrenFlagPlayer();
    
@@ -26,8 +27,10 @@ namespace Assets.Scripts.View
             Image image = imageLider.GetComponent<Image>();
             if (image != null)
             {
+                Debug.Log("0055  -   i flagId = " + GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == liderPlayer.Id).GraphicId);
+
                 image.sprite = LiderImageList[
-                    new ViewLiderHelper().GetNumberSpriteLider(liderPlayer.GetIndexLider(), 0)];
+                    new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == liderPlayer.Id).GraphicId, 0)];
             }
             Debug.Log("0056   SecondIncide  = " + FlagImageList.Count);
 
