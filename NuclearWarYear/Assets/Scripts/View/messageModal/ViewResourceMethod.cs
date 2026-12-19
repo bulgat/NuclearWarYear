@@ -15,12 +15,13 @@ namespace Assets.Scripts.View
             MenuScript menuScript,
             List<Sprite> LiderImageList,
             List<Sprite> FlagImageList,
-            MainModel _mainModel)
+            CountryLider countryLider
+            )
         {
             Debug.Log("0056   SecondInci = " );
 
 
-            CountryLider liderPlayer = _mainModel.GetCurrenFlagPlayer();
+            //CountryLider liderPlayer = _mainModel.GetCurrenFlagPlayer();
    
             var imageLider = gameObject.transform.GetChild(0).GetChild(1);
 
@@ -30,7 +31,7 @@ namespace Assets.Scripts.View
                 
 
                 image.sprite = LiderImageList[
-                    new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == liderPlayer.Id).GraphicId, 0)];
+                    new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId, 0)];
             }
             
 
@@ -38,20 +39,20 @@ namespace Assets.Scripts.View
             var childFlag = gameObject.transform.GetChild(0).GetChild(5);
                 Transform flagLider = childFlag;
                 flagLider.GetComponent<Image>().sprite = FlagImageList[
-                     liderPlayer.FlagId-1];
+                     countryLider.FlagId-1];
 
             var textLider = gameObject.transform.GetChild(0).GetChild(3);
             if (textLider != null)
             {
                 
-                textLider.GetComponent<Text>().text = liderPlayer.Name;
+                textLider.GetComponent<Text>().text = countryLider.Name;
             }
  
             SetMessage(
-                " population " + _mainModel.GetCountryLiderList()[liderPlayer.GetIndexLider()].GetAllOwnPopulation()
-                + "\n missle " + _mainModel.GetCountryLiderList()[liderPlayer.GetIndexLider()].GetMissleCount()
-                + "\n bomber " + _mainModel.GetCountryLiderList()[liderPlayer.GetIndexLider()].GetBomberCount()
-                + "\n defence " + _mainModel.GetCountryLiderList()[liderPlayer.GetIndexLider()].GetDefenceWeapon().Count()
+                " population " + countryLider.GetAllOwnPopulation()
+                + "\n missle " + countryLider.GetMissleCount()
+                + "\n bomber " + countryLider.GetBomberCount()
+                + "\n defence " + countryLider.GetDefenceWeapon().Count()
                 );
         }
         

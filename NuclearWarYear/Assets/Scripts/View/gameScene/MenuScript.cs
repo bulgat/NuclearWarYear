@@ -412,7 +412,7 @@ public class MenuScript : MonoBehaviour
         CanResPlayer.transform.parent = panelMain.transform;
         ViewResourcуBase viewResourceMethod = CanResPlayer.GetComponent<ViewResourcуBase>();
 
-        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, this._mainModel);
+        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, _mainModel.GetCurrenFlagPlayer());
     }
 
     void RefreshPlayerView()
@@ -756,7 +756,7 @@ public class MenuScript : MonoBehaviour
         Debug.Log("0055  -   i flag = "  );
         GameObject CanResPlayer = Instantiate(NewPaperPrefabs, new Vector2(100, 100), Quaternion.identity);
         ViewNewPaperMethod viewResourceMethod = CanResPlayer.GetComponent<ViewNewPaperMethod>();
-        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, this._mainModel);
+        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, _mainModel.GetCurrenFlagPlayer());
         viewResourceMethod.SetMessageList(_mainModel.GetAllMessageTurn());
 
     }

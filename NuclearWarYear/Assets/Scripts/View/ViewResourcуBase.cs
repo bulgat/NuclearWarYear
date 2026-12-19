@@ -17,7 +17,7 @@ namespace Assets.Scripts.View
 
             ButtonCloseResource.onClick.AddListener(() => ButtonCloseResourceMethod());
         }
-        public virtual void SetResourceMethodTable(MenuScript menuScript, List<Sprite> LiderImageList, List<Sprite> FlagImageList, MainModel _mainModel)
+        public virtual void SetResourceMethodTable(MenuScript menuScript, List<Sprite> LiderImageList, List<Sprite> FlagImageList, CountryLider countryLider)
         {
 
   
