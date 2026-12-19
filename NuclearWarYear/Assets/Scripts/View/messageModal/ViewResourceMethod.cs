@@ -17,8 +17,8 @@ namespace Assets.Scripts.View
             List<Sprite> FlagImageList,
             MainModel _mainModel)
         {
+            Debug.Log("0056   SecondInci = " );
 
-            
 
             CountryLider liderPlayer = _mainModel.GetCurrenFlagPlayer();
    
@@ -27,12 +27,12 @@ namespace Assets.Scripts.View
             Image image = imageLider.GetComponent<Image>();
             if (image != null)
             {
-                Debug.Log("0055  -   i flagId = " + GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == liderPlayer.Id).GraphicId);
+                
 
                 image.sprite = LiderImageList[
                     new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == liderPlayer.Id).GraphicId, 0)];
             }
-            Debug.Log("0056   SecondIncide  = " + FlagImageList.Count);
+            
 
 
             var childFlag = gameObject.transform.GetChild(0).GetChild(5);

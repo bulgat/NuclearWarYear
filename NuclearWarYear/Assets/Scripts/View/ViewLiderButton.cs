@@ -58,7 +58,7 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
     private void CircleReadyAttack(CountryLider lider) {
         var circleReady = _allImage_ar[5].GetComponent<Image>();
         circleReady.enabled = false;
-        Debug.Log("0610   SelectLiderSce   " + circleReady.enabled);
+        
         if (lider != null)
         {
             if (_mainModel.GetCommandLider(_mainModel._gameParam.CountYear, lider) != null)

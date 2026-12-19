@@ -407,6 +407,7 @@ public class MenuScript : MonoBehaviour
 
     void ButtonResourceMethod()
     {
+        Debug.Log("0610   SelectLiderS    "  );
         GameObject CanResPlayer = Instantiate(CanResPlayerPrefabs, new Vector2(100, 100), Quaternion.identity);
         CanResPlayer.transform.parent = panelMain.transform;
         ViewResourcуBase viewResourceMethod = CanResPlayer.GetComponent<ViewResourcуBase>();
@@ -509,6 +510,16 @@ public class MenuScript : MonoBehaviour
     {
         yield return new WaitForSeconds(this.waitTime + (this.waitTurnTime * indexLider));
         Debug.Log("0610   na = " + lider.Name);
+
+        // Карта Hacker создаёт команду, которая на следующем ходу автоматически
+        // открывает модальное окно с информацией о противнике. Команда не меняет
+        // население, поэтому обычный поток исполнения для неё пропускаем.
+        if (incident != null && incident.GetName() == GlobalParam.TypeEvent.Hacker)
+        {
+            ButtonResourceMethod();
+            yield break;
+        }
+
         incident = _controller.TurnSatisfyOneLider(lider, incident);
 
         this.TacticReal(incident.FullMessage(lider), incident.IdImage,
@@ -742,7 +753,7 @@ public class MenuScript : MonoBehaviour
     }
     void ButtonNewPaper()
     {
-
+        Debug.Log("0055  -   i flag = "  );
         GameObject CanResPlayer = Instantiate(NewPaperPrefabs, new Vector2(100, 100), Quaternion.identity);
         ViewNewPaperMethod viewResourceMethod = CanResPlayer.GetComponent<ViewNewPaperMethod>();
         viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, this._mainModel);

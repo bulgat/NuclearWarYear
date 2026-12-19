@@ -14,20 +14,7 @@ using static Assets.Scripts.Model.param.GlobalParam;
 
 public class MainModel
 {
-	/*
-	/// <summary>
-	/// Тип команды, разыгрываемой лидером. Определяет, какой инцидент создаётся
-	/// и какой поток обработки к нему применяется.
-	/// </summary>
-	private enum PlayerCommandType
-	{
-		Propaganda,
-		Build,
-		Defence,
-		Credit,
-		Incident,
-	}
-	*/
+
 	public List<CountryLider> CountryLiderList;
 	public List<GameObject> CountryLiderPropagandaBuildingList;
 	public List<CityModel> TownList;
@@ -204,6 +191,10 @@ public class MainModel
 		{
 			ApplyCreditCommand(commandLider);
 		}
+		else if (commandType == GlobalParam.TypeEvent.Hacker)
+		{
+			ApplyHackerCommand(commandLider);
+		}
 		else if (isIncidentFlow)
 		{
 			ApplyIncidentCommand(commandLider, countryLider);
@@ -215,24 +206,7 @@ public class MainModel
 
 		return commandLider;
 	}
-	/*
-	private static TypeEvent GetCommandEvent(PlayerCommandType commandType, TypeEvent nameEvent)
-	{
-		switch (commandType)
-		{
-			case PlayerCommandType.Propaganda:
-				return TypeEvent.Propaganda;
-			case PlayerCommandType.Build:
-				return TypeEvent.Build;
-			case PlayerCommandType.Defence:
-				return TypeEvent.Defence;
-			case PlayerCommandType.Credit:
-				return TypeEvent.Credit;
-			default:
-				return nameEvent;
-		}
-	}
-	*/
+
 	/// <summary>
 	/// Поток обработки нейтральных команд (пропаганда/строительство/защита):
 	/// разыгрывает случайное событие-«фортуну» и формирует список команд через
@@ -308,6 +282,16 @@ public class MainModel
 	}
 
 	/// <summary>
+	/// Поток обработки карты-команды Hacker: кладёт команду в стек на будущий год.
+	/// На следующем ходу <see cref="MenuScript.TurnOneLider"/> исполнит её и
+	/// автоматически откроет модальное окно с информацией о противнике.
+	/// </summary>
+	private void ApplyHackerCommand(CommandLider commandLider)
+	{
+		MainStackCommandLiderList.Add(commandLider);
+	}
+
+	/// <summary>
 	/// Возвращает список из <paramref name="count"/> случайных карт-оружий.
 	/// </summary>
 	private static List<Incident> CreateRandomCreditCards(int count)
@@ -345,6 +329,10 @@ public class MainModel
     {
         Debug.Log("0609 Состояние переключа : ");
         Debug.Log("0610   SelectLiderScene   нельзя выбрать боль  лидеров");
+        // Карта Hacker создаёт команду на будущий ход. Команда не меняет население:
+        // на следующем ходу MenuScript.TurnOneLider исполнит её и автоматически
+        // откроет модальное окно с информацией о противнике (ButtonResourceMethod).
+        SetPlayerCommand(country, cardAction.GetName(), GlobalParam.TypeEvent.Hacker);
     }
 
     public CommandLider SetCommandIncident(CountryLider country, TypeEvent nameEvent)
