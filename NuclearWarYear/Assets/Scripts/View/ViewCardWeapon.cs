@@ -59,8 +59,6 @@ public class ViewCardWeapon : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        Debug.Log("0602    Lid   " + incident.Name + "=" + incident.GetImageId());
-
         Text.text = incident.GetName().ToString() + (incident.Damage > 0 ? " Damage: " + incident.Damage : "");
         TextCost.text = incident.Cost.ToString();
 

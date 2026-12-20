@@ -27,7 +27,8 @@ namespace Assets.Scripts.Model.param
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyBomber),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Defence),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyDefence),
-            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Hacker)
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Hacker),
+            new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Drone)
         };
 
         public static List<TypeEvent> GroupDefenceList = new List<TypeEvent>()
@@ -37,7 +38,7 @@ namespace Assets.Scripts.Model.param
 
         public static List<TypeEvent> GroupMissleList = new List<TypeEvent>()
         {
-            TypeEvent.Missle,TypeEvent.HeavyMissle,TypeEvent.SuperMissle, TypeEvent.MegaMissle
+            TypeEvent.Missle,TypeEvent.HeavyMissle,TypeEvent.SuperMissle, TypeEvent.MegaMissle, TypeEvent.Drone
         };
 
         public static List<TypeEvent> GroupBomberList = new List<TypeEvent>()
@@ -52,7 +53,9 @@ namespace Assets.Scripts.Model.param
             Propaganda, Ufo, Baby, RocketRich,
             CrazyCow, Credit, Hacker,
             Defectors, Missle, HeavyMissle, SuperMissle,MegaMissle,
-            AttackBomber, AttackMissle, Airport, AttackAirport, Incident, Rain, None
+            AttackBomber, AttackMissle, Airport, AttackAirport, Incident, Rain, 
+            Drone,
+            None
         }
 
         public enum Scene
@@ -83,6 +86,7 @@ namespace Assets.Scripts.Model.param
             {TypeEvent.HeavyBomber, new TurnEventExecute( null, 0, false, true, false, false, true,false) },
             {TypeEvent.Rain, new TurnEventExecute( null, 0, false,true, false,false, false,false) },
             {TypeEvent.Peace, new TurnEventExecute( null, 0, false, true, false,true, false,false) },
+            {TypeEvent.Drone, new TurnEventExecute( null, 0, false, true, false, false, true,false) },
         };
 
         /// <summary>

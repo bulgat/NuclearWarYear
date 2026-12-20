@@ -13,6 +13,7 @@ public class UFOmodel : MonoBehaviour
     public GameObject HeavyMissle;
     public GameObject SuperMissle;
     public GameObject MegaMissle;
+    public GameObject Drone;
 
     private void Awake()
     {
@@ -21,7 +22,7 @@ public class UFOmodel : MonoBehaviour
     {
 
     }
-    public void SetVisible(GlobalParam.TypeEvent nameId)
+    public void SetVisible(GlobalParam.TypeEvent name)
     {
         this.UFO.SetActive(false);
         this.Stork.SetActive(false);
@@ -33,8 +34,9 @@ public class UFOmodel : MonoBehaviour
         this.HeavyMissle.SetActive(false);
         this.SuperMissle.SetActive(false);
         this.MegaMissle.SetActive(false);
+        this.Drone.SetActive(false);
 
-        switch (nameId)
+        switch (name)
         {
             case GlobalParam.TypeEvent.Ufo:
                 this.UFO.SetActive(true);
@@ -66,7 +68,11 @@ public class UFOmodel : MonoBehaviour
             case GlobalParam.TypeEvent.MegaMissle:
                 this.MegaMissle.SetActive(true);
                 break;
+            case GlobalParam.TypeEvent.Drone:
+                this.Drone.SetActive(true);
+                break;
         }
+        Debug.Log("0604 Count  tTarget  "+ name+" = "+ this.Drone.active);
     }
     void Update()
     {

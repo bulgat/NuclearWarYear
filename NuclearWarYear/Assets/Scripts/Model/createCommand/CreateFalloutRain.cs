@@ -23,7 +23,8 @@ namespace Assets.Scripts.Model.createCommand
 
                 
                 CommandLider command = new CommandLider(
-                        GlobalParam.TypeEvent.Rain,
+                        //GlobalParam.TypeEvent.Rain,
+                        new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.Rain, mainModel._gameParam.CountYear),
                         CountryLiderLifeList[index],
                         mainModel._gameParam.CountYear,
                         victim.TargetCitySelectPlayer,

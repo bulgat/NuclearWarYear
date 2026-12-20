@@ -39,7 +39,8 @@ namespace Assets.Scripts.Model.createCommand
             GlobalParam.TypeEvent actionCommand = eventFortuneIncident.Name;
 
             CommandLider commandLider = new CommandLider(
-                        actionCommand,
+                        //actionCommand,
+                        new DictionaryEssence().BuildIncident(actionCommand, Year),
                         countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
                         Year,
                         countryLider.TargetCitySelectPlayer,

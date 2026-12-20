@@ -166,13 +166,14 @@ public class BuildingCentral : MonoBehaviour
         }
 
         _ufoObject.SetActive(true);
-        UFOmodel movePrefabsModel = _ufoObject.GetComponent<UFOmodel>();
+        
 
         // Для ракеты (AttackMissle) показываем второй инцидент, для остальных — саму команду.
         GlobalParam.TypeEvent visibleEvent = nameCommand == GlobalParam.TypeEvent.AttackMissle
             ? incident.SecondIncident.GetName()
             : nameCommand;
-
+        Debug.Log("0681    G Target    = "+ visibleEvent);
+        UFOmodel movePrefabsModel = _ufoObject.GetComponent<UFOmodel>();
         movePrefabsModel.SetVisible(visibleEvent);
     }
 

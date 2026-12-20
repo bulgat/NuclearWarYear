@@ -56,9 +56,10 @@ public class Controller
         _mainModel.ChangeCurrentPlayer();
     }
   
-    public void SetMissle(CountryLider FlagId, GlobalParam.TypeEvent nameEvent)
+    public void SetMissle(CountryLider country, GlobalParam.TypeEvent nameEvent)
     {
-        _mainModel.SetMisslePlayer(FlagId, nameEvent);
+        
+        _mainModel.SetMisslePlayer(country, nameEvent);
         return;
     }
     public void SetBomber(CountryLider FlagId, GlobalParam.TypeEvent nameEvent)

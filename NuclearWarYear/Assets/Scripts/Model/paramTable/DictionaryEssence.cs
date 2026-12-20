@@ -16,6 +16,9 @@ public class DictionaryEssence
             "Ракеты приведены в готовность",new DamageParam(10,0),false,
             null,"Подготовка ракет",
             true,1),
+
+
+
         new Incident(GlobalParam.TypeEvent.HeavyMissle, GlobalParam.TypeEvent.Missle, 1, 
             "Ракеты приведены в готовность",new DamageParam(40,1),false,
             null,"Подготовка ракет",
@@ -68,7 +71,7 @@ public class DictionaryEssence
             new EventFortuneIncident(GlobalParam.TypeEvent.CrazyCow,30),"",
             true,0),
         new Incident(GlobalParam.TypeEvent.Credit, GlobalParam.TypeEvent.Incident, 24,
-            "Очень выгодный кредит, фактически даром, можно обменять на две карточки ",new DamageParam(0, 23), false,
+            "Очень выгодный кредит, можно обменять на две карточки ",new DamageParam(0, 23), false,
             new EventFortuneIncident(GlobalParam.TypeEvent.Credit, 30),"",
             false,1),
         new Incident(GlobalParam.TypeEvent.Hacker, GlobalParam.TypeEvent.Incident, 25,
@@ -119,6 +122,10 @@ public class DictionaryEssence
             "Сделка по микроэлементам",new DamageParam(0,22), false,
             null,"Сделка по микроэлементам",
             false,1),
+        new Incident(GlobalParam.TypeEvent.Drone, GlobalParam.TypeEvent.Missle, 26,
+            "Дроны приведены в готовность",new DamageParam(5,25),false,
+            null,"Подготовка дронов",
+            true,1),
     };
      
 	public int GetIdEventName(GlobalParam.TypeEvent Name)

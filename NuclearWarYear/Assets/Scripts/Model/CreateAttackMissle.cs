@@ -7,11 +7,11 @@ namespace Assets.Scripts.Model
 {
     internal class CreateAttackMissle
     {
-        public void SetAttackMisslePlayer(MainModel mainModel, int FlagId, TurnFinally turnFinally)
+        public void SetAttackMisslePlayer(MainModel mainModel, CountryLider countryLider, TurnFinally turnFinally)
         {
             int futureYear = mainModel._gameParam.CountYear + 1;
             CommandLider commandLider = null;
-            CountryLider countryLider = new LiderHelperOne().GetLiderOne(mainModel.CountryLiderList, FlagId);
+            //CountryLider countryLider = new LiderHelperOne().GetLiderOne(mainModel.CountryLiderList, FlagId);
             CityModel enemyTownCity = countryLider.TargetCitySelectPlayer.TargetCity;
             CityModel myCity = mainModel.GetAllTownList().Where(a => a.FlagId == countryLider.FiendLider.FlagId).FirstOrDefault();
 
@@ -19,10 +19,11 @@ namespace Assets.Scripts.Model
             if (turnFinally.Missle)
             {
 
+                Debug.Log("0601 C   GetTarg = " + countryLider .Name+ " = ");
 
-         
                 commandLider = new CommandLider(
-                    GlobalParam.TypeEvent.AttackMissle,
+                    //GlobalParam.TypeEvent.AttackMissle,
+                    new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.AttackMissle, futureYear),
                     countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
                     futureYear,
                     new TargetCityModel(enemyTownCity, myCity, countryLider.FiendLider),
@@ -36,7 +37,8 @@ namespace Assets.Scripts.Model
             {
 
                 commandLider = new CommandLider(
-                    GlobalParam.TypeEvent.AttackBomber,
+                    //GlobalParam.TypeEvent.AttackBomber,
+                    new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.AttackBomber, futureYear),
                     countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
                     futureYear,
                     new TargetCityModel(enemyTownCity, myCity, countryLider.FiendLider),

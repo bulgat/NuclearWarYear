@@ -18,8 +18,16 @@ namespace Assets.Scripts.Model.turnEvent
         public bool Airport { get; private set; }
         public bool Revert { get; private set; }
         public bool ShowFiend { get; private set; }
-        public TurnEventExecute(string messageSecond, int negativeMood, bool ammunition,bool changePopulation,
-            bool random, bool removeDefenceWeapon,bool airport, bool showFiend) { 
+        public TurnEventExecute(
+            string messageSecond, 
+            int negativeMood, 
+            bool ammunition,
+            bool changePopulation,
+            bool random, 
+            bool removeDefenceWeapon,
+            bool airport, 
+            bool showFiend) 
+        { 
             this.MessageSecond = messageSecond;
             this.NegativeMood = negativeMood;
             this.Ammunition = ammunition;

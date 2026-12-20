@@ -84,11 +84,7 @@ public class MainModel
 
 		return true;
 	}
-	public CountryLider GetCurrenFlagPlayer()
-	{
-		return this.CurrenPlayer;
 
-	}
 	public CountryLider GetCurrenPlayer()
 	{
 		return this.CurrenPlayer;
@@ -180,8 +176,9 @@ public class MainModel
 		GlobalParam.TypeEvent commandEventName = isIncidentFlow ? nameEvent : commandType;
 
 		CommandLider commandLider = new CommandLider(
-		          commandEventName,
-		          countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
+		          //commandEventName,
+                  new DictionaryEssence().BuildIncident(commandEventName, GetFutureYear()),
+                  countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
 			GetFutureYear(),
 			new TargetCityModel(enemyTownCity, myCity, fiendLider),
 			countryLider);
@@ -209,8 +206,8 @@ public class MainModel
 		{
 			ApplyActionCommand(commandLider, countryLider, commandType);
 		}
-
-		return commandLider;
+        Debug.Log("0602    L   ");
+        return commandLider;
 	}
 
 	/// <summary>
@@ -294,7 +291,8 @@ public class MainModel
 	/// </summary>
 	private void ApplyHackerCommand(CommandLider commandLider)
 	{
-		MainStackCommandLiderList.Add(commandLider);
+        
+        MainStackCommandLiderList.Add(commandLider);
 	}
 
 	/// <summary>
@@ -334,7 +332,7 @@ public class MainModel
     public void SetHackerPlayer(CountryLider country, Incident cardAction)
     {
         
-        Debug.Log("0610   SelectLiderScene   нельзя выбрать боль  лидеров");
+        
         // Карта Hacker создаёт команду на будущий ход. Команда не меняет население:
         // на следующем ходу MenuScript.TurnOneLider исполнит её и автоматически
         // откроет модальное окно с информацией о противнике (ButtonResourceMethod).
@@ -347,6 +345,8 @@ public class MainModel
     }
 
 	public void SetMisslePlayer(CountryLider country, TypeEvent nameEvent) {
+        
+        
         CommandLider commandLider = SetCommandIncident(country, nameEvent);
         _preparedTurnPlayer.ChangeEnergyCard(commandLider.IncidentCommand.Cost);
     }
@@ -424,8 +424,10 @@ public class MainModel
 
 
 		this.MainStackCommandLiderList.AddRange(new List<CommandLider>() {
-			new CommandLider(GlobalParam.TypeEvent.Propaganda,
-			countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
+			new CommandLider(
+				//GlobalParam.TypeEvent.Propaganda,
+            new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.Propaganda, _gameParam.CountYear),
+            countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
             _gameParam.CountYear,
 			new TargetCityModel(enemyTownCity,myCity, enemyliderPlayer),
             countryLider) });
@@ -502,7 +504,7 @@ public class MainModel
         new AICreateCommand().EstimationCreateCommandAiAll(
 			CountryLiderList,
 		   GetAllTownList(),
-		   GetCurrenFlagPlayer(),
+		   GetCurrenPlayer(),
            _gameParam.CountYear,
 		   this);
 
@@ -531,7 +533,7 @@ public class MainModel
 	}
 	public bool VisibleCardLaunchWeapon()
 	{
-        CommandLider commandLider = GetCommandLider(_gameParam.CountYear, GetCurrenFlagPlayer());
+        CommandLider commandLider = GetCommandLider(_gameParam.CountYear, GetCurrenPlayer());
 		if (commandLider != null)
 		{
 			return (commandLider.GetVisibleMissle() == true || commandLider.GetVisibleBomber() == true)==false;
@@ -544,7 +546,7 @@ public class MainModel
         TurnFinally turnFinally = new TurnFinally();
         StringBuilder printMessage = new StringBuilder();
 
-        CountryLider liderPlayerOne = new LiderHelperOne().GetLiderOne(this.CountryLiderList, GetCurrenFlagPlayer().FlagId);
+        CountryLider liderPlayerOne = new LiderHelperOne().GetLiderOne(this.CountryLiderList, GetCurrenPlayer().FlagId);
 		CommandLider commandLider = GetCommandLider(_gameParam.CountYear, liderPlayerOne);
 
         if (commandLider != null)
@@ -592,7 +594,7 @@ public class MainModel
 
         if (turnFinally.Attack)
         {
-            new CreateAttackMissle().SetAttackMisslePlayer(this,GetCurrenFlagPlayer().FlagId, turnFinally);
+            new CreateAttackMissle().SetAttackMisslePlayer(this,GetCurrenPlayer(), turnFinally);
         }
 
 

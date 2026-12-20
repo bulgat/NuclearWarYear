@@ -27,7 +27,8 @@ public class CommandLider
     // но расходоваться должна именно разыгранная карта.
     private GlobalParam.TypeEvent? _playedCardName;
     public CommandLider(
-        GlobalParam.TypeEvent nameCommand,
+        //GlobalParam.TypeEvent nameCommand,
+        Incident incidentCommand,
         CountryLider liderFiend,
         int Year,
         TargetCityModel TargetCity,
@@ -36,7 +37,8 @@ public class CommandLider
         )
     {
         this._MissleList = new List<Incident>();
-        this.IncidentCommand = new DictionaryEssence().BuildIncident(nameCommand, Year);
+        //this.IncidentCommand = new DictionaryEssence().BuildIncident(nameCommand, Year);
+        this.IncidentCommand = incidentCommand;
 
         this.IncidentCommand.SetSecondIncident(secondIncident);
 
@@ -45,6 +47,14 @@ public class CommandLider
         _TargetCity = TargetCity;
         this.Lider = Lider;
         _year = Year;
+        if (secondIncident != null)
+        {
+            Debug.Log("0603   SelectLiderScene   нельзя выбра  лидер "  + Lider.Name+" = "+ secondIncident.Name);
+            if (secondIncident.Name== GlobalParam.TypeEvent.Drone)
+            {
+                this.IncidentCommand.SetMessage("От массовых атак дронами население {0} уменьшилось на ");
+            }
+        }
     }
     public bool GetNameExecute(GlobalParam.TypeEvent Name)
     {

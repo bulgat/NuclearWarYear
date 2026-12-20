@@ -56,7 +56,8 @@ namespace Assets.Scripts.Model.AiTurn
                 isEnemyLider, lider, CountYear);
 
             CommandLider commandLider = new CommandLider(
-                actionNameCommand,
+                //actionNameCommand,
+                new DictionaryEssence().BuildIncident(actionNameCommand, CountYear),
                 fiendLider1,
                 CountYear,
                 targetCityModel,
@@ -117,7 +118,8 @@ namespace Assets.Scripts.Model.AiTurn
 
             // Основное действие хода — как и раньше (одна карта).
             CommandLider mainCommand = new CommandLider(
-                actionNameCommand,
+                //actionNameCommand,
+                new DictionaryEssence().BuildIncident(actionNameCommand, CountYear),
                 fiendLider1,
                 CountYear,
                 targetCityModel,
@@ -213,7 +215,8 @@ namespace Assets.Scripts.Model.AiTurn
             List<CountryLider> CountryLiderList)
         {
             CommandLider commandLider = new CommandLider(
-                weapon.GetTypeWeapon(),
+                //weapon.GetTypeWeapon(),
+                new DictionaryEssence().BuildIncident(weapon.GetTypeWeapon(), CountYear),
                 fiendLider1,
                 CountYear,
                 targetCityModel,

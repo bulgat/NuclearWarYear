@@ -113,7 +113,7 @@ public class MenuScript : MonoBehaviour
 
         _targetNuclearMap = new Vector3(0, 0, 0);
 
-        ButtonResource.onClick.AddListener(() => ButtonResourceMethod(_mainModel.GetCurrenFlagPlayer()));
+        ButtonResource.onClick.AddListener(() => ButtonResourceMethod(_mainModel.GetCurrenPlayer()));
 
         TurnButton.onClick.AddListener(() => TurnButtonMethod(TurnButton));
 
@@ -125,7 +125,7 @@ public class MenuScript : MonoBehaviour
 
         NewPaperButton.onClick.AddListener(() => ButtonNewPaper());
 
-        _controller.SelectCityEnemyTargetPlayer(null, _mainModel.GetCurrenFlagPlayer().FlagId);
+        _controller.SelectCityEnemyTargetPlayer(null, _mainModel.GetCurrenPlayer().FlagId);
         _controller.TurnAi();
    
         SelectCountryOne();
@@ -404,7 +404,6 @@ public class MenuScript : MonoBehaviour
 
     void ButtonResourceMethod(CountryLider countryLider)
     {
-        //_mainModel.GetCurrenFlagPlayer()
         Debug.Log("0610   SelectLiderS    "  );
         GameObject CanResPlayer = Instantiate(CanResPlayerPrefabs, new Vector2(100, 100), Quaternion.identity);
         CanResPlayer.transform.parent = panelMain.transform;
@@ -470,7 +469,7 @@ public class MenuScript : MonoBehaviour
         {
             foreach (CommandLider commandLider in this._mainModel.GetCommandLiderList(_mainModel._gameParam.CountYear, lider))
             {
-                Debug.Log("0609  - FIEND Command  tDamagePo GetNameFiendLider  = " + commandLider.IncidentCommand);
+                
                 StartCoroutine(TurnOneLider(lider, indexLiderTime, commandLider.IncidentCommand));
                 indexLiderTime++;
             }
@@ -511,7 +510,8 @@ public class MenuScript : MonoBehaviour
         // население, поэтому обычный поток исполнения для неё пропускаем.
         if (incident != null && incident.GetName() == GlobalParam.TypeEvent.Hacker)
         {
-            ButtonResourceMethod(_mainModel.GetCurrenFlagPlayer().FiendLider);
+            Debug.Log("0609  - FIEND Command  tDamagePo GetNameFiendLid   = " + incident.GetName());
+            ButtonResourceMethod(_mainModel.GetCurrenPlayer().FiendLider);
             yield break;
         }
 
@@ -623,25 +623,25 @@ public class MenuScript : MonoBehaviour
             return;
         }
 
-        CountryLider liderPlayer = new LiderHelperOne().GetLiderOne(this.CountryLiderList, _mainModel.GetCurrenFlagPlayer().FlagId);
+        CountryLider liderPlayer = new LiderHelperOne().GetLiderOne(this.CountryLiderList, _mainModel.GetCurrenPlayer().FlagId);
 
-        var missleBomberIncident = new DictionaryEssence().GetIncident(idImageEvent);
+         
         if (new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupMissleList, cardAction))
         {
-
-            _controller.SetMissle(_mainModel.GetCurrenFlagPlayer(), missleBomberIncident.Name);
+            
+            _controller.SetMissle(_mainModel.GetCurrenPlayer(), cardAction.Name);
         }
-
+        var missleBomberIncident = new DictionaryEssence().GetIncident(idImageEvent);
         if (new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupBomberList, cardAction))
         {
 
-            _controller.SetBomber(_mainModel.GetCurrenFlagPlayer(), missleBomberIncident.Name);
+            _controller.SetBomber(_mainModel.GetCurrenPlayer(), missleBomberIncident.Name);
 
         }
         if (new GroupWeapon().GroupWeaponPresence(GlobalParam.GroupDefenceList, cardAction))
         {
             
-            _controller.Defence(_mainModel.GetCurrenFlagPlayer(), cardAction.GetName());
+            _controller.Defence(_mainModel.GetCurrenPlayer(), cardAction.GetName());
 
         }
         if (cardAction.GetName() == GlobalParam.TypeEvent.Propaganda)
@@ -653,34 +653,33 @@ public class MenuScript : MonoBehaviour
                 
                 if (UIparam.HelpSelectTargetPropaganda == false)
                 {
-                    //_controller.Propaganda(_mainModel.GetCurrenFlagPlayer());
                     CanvasReportWindow("Выберете страну для действия пропаганды", idImageEvent);
                     UIparam.HelpSelectTargetPropaganda = true;
                     //return;
                 }
             }
-            _controller.Propaganda(_mainModel.GetCurrenFlagPlayer());
+            _controller.Propaganda(_mainModel.GetCurrenPlayer());
 
         }
         if (cardAction.GetName() == GlobalParam.TypeEvent.Build)
         {
 
-            _controller.Building(_mainModel.GetCurrenFlagPlayer());
+            _controller.Building(_mainModel.GetCurrenPlayer());
 
         }
         if (cardAction.GetName() == GlobalParam.TypeEvent.Credit)
         {
  
-            Debug.Log("0601 Count  Town "+ cardAction.GetMessage() + " GetTarget  " + idImageEvent);
+            
             CanvasReportWindow(cardAction.GetMessage(), idImageEvent);
-            _controller.Credit(_mainModel.GetCurrenFlagPlayer(), cardAction);
+            _controller.Credit(_mainModel.GetCurrenPlayer(), cardAction);
         }
         if (cardAction.GetName() == GlobalParam.TypeEvent.Hacker)
         {
 
-            Debug.Log("0601 Count  Town " + cardAction.GetMessage() + " GetTarget  " + idImageEvent);
+            
             CanvasReportWindow(cardAction.GetMessage(), idImageEvent);
-            _controller.Hacker(_mainModel.GetCurrenFlagPlayer(), cardAction);
+            _controller.Hacker(_mainModel.GetCurrenPlayer(), cardAction);
         }
         // Карта разыграна — помечаем её использованной в этом ходу.
         _playedCardList.Add(cardAction);
@@ -756,7 +755,7 @@ public class MenuScript : MonoBehaviour
         
         GameObject CanResPlayer = Instantiate(NewPaperPrefabs, new Vector2(100, 100), Quaternion.identity);
         ViewNewPaperMethod viewResourceMethod = CanResPlayer.GetComponent<ViewNewPaperMethod>();
-        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, _mainModel.GetCurrenFlagPlayer());
+        viewResourceMethod.SetResourceMethodTable(this, this.LiderPortraitList, this.FlagImageList, _mainModel.GetCurrenPlayer());
         viewResourceMethod.SetMessageList(_mainModel.GetAllMessageTurn());
 
     }
@@ -870,7 +869,7 @@ public class MenuScript : MonoBehaviour
     void Update()
     {
         UpdatePanelVisible();
-        CountryLider fiendLider = new BuildingCentralHelper().GetFiendLider(_mainModel.CountryLiderList, _mainModel.GetCurrenFlagPlayer().FlagId);
+        CountryLider fiendLider = new BuildingCentralHelper().GetFiendLider(_mainModel.CountryLiderList, _mainModel.GetCurrenPlayer().FlagId);
         BuildingCentral buildingCentral = new BuildingCentralHelper().GetBuildingCentral(fiendLider);
 
         //player
@@ -932,7 +931,7 @@ public class MenuScript : MonoBehaviour
         foreach (CountryLider lider in _mainModel.CountryLiderList)
         {
 
-            if (lider.FlagId != _mainModel.GetCurrenFlagPlayer().FlagId)
+            if (lider.FlagId != _mainModel.GetCurrenPlayer().FlagId)
             {
                 CountryLider fiendLider = new BuildingCentralHelper().GetFiendLider(_mainModel.CountryLiderList, lider.FlagId);
                 BuildingCentral buildingCentral = new BuildingCentralHelper().GetBuildingCentral(fiendLider);

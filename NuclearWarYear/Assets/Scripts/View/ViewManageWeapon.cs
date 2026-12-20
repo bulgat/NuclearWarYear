@@ -11,7 +11,7 @@ namespace Assets.Scripts.View
     {
         public void ManagerButton(MenuScript menuScript, MainModel _mainModel)
         {
-            int flagId = _mainModel.GetCurrenFlagPlayer().FlagId;
+            int flagId = _mainModel.GetCurrenPlayer().FlagId;
             CountryLider lider = _mainModel.GetLiderOne(flagId);
   
         }

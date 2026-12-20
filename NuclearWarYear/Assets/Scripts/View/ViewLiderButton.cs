@@ -140,7 +140,7 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
     }
     private void RenderLider(int moodLider, int id)
     {
-        Debug.Log("0681 DE     GetTarget    = "+(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == id).GraphicId));
+        
         var LiderImage_1 = _allImage_ar[2].GetComponent<Image>();
         LiderImage_1.sprite = LiderImageList[new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a=>a.Id==id).GraphicId, moodLider)];
     }

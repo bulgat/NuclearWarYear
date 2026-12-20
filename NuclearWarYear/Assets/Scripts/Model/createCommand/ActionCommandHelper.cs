@@ -32,7 +32,8 @@ public class ActionCommandHelper
             {
                 if (countryLider.GetDefenceWeapon().Count() <= 0)
                 {
-                    commandLider = new CommandLider(GlobalParam.TypeEvent.Propaganda,
+                    commandLider = new CommandLider(//GlobalParam.TypeEvent.Propaganda,
+                        new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.Propaganda, Year),
                         countryLider._RelationFeind.GetHighlyHatredLiderRandom(),
                         Year, targetCityModel, countryLider);
                 }

@@ -33,10 +33,11 @@ public class Incident : Weapon, IWeapon
     {
 		this.Name=name;
 		this.Id = id;
-		this.IdImage = damageParam.IdImage;
+        this.Message = message;
+        this.IdImage = damageParam.IdImage;
         this.Type = type;
         this.Damage = damageParam.Damage;
-        this.Message = message;
+        
         this.ExplodeNuclear = explodeNuclear;
         this.Fortune = fortune;
         this.PrepareMessage = prepareMessage;
