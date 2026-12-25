@@ -827,6 +827,14 @@ MonoBehaviour:
   - {fileID: 335172741, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
   - {fileID: -188661134, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
   - {fileID: 1200183059, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -1528549665, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 1563333275, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -1849552472, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 703004970, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -139617808, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 876197238, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 1100176842, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -1756050816, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
   FlagImageList:
   - {fileID: -5154189640090123692, guid: 92546f106f361884d9692f1eaa641e98, type: 3}
   - {fileID: -643588312621719292, guid: 92546f106f361884d9692f1eaa641e98, type: 3}
@@ -843,6 +851,7 @@ MonoBehaviour:
   - {fileID: 664577975}
   - {fileID: 1483313987}
   - {fileID: 1190949175}
+  MaxSelectLider: 4
 --- !u!1001 &1483313985
 PrefabInstance:
   m_ObjectHideFlags: 0

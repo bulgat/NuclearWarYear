@@ -14,7 +14,7 @@ public class ViewCircleReady : MonoBehaviour
         
         gameObject.SetActive(Visible);
         CircleReady.sprite = imageCircle;
-        Debug.Log("0411  CreateComm = "+ imageCircle);
+        
         if (incident != null)
         {
             Text.text = incident.Damage+" mega";

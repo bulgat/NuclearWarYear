@@ -13,6 +13,7 @@ namespace Assets.Scripts.Model.scenario
         public int FlagId { set; get; }
         public int GraphicId { get; }
         public List<string> NameCity { get; }
+
         public ScenarioLider(
             int id,
             int flagId,

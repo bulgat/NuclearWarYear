@@ -23,6 +23,7 @@ public class TownCardInfo : MonoBehaviour
     }
     void Start()
     {
+        Debug.Log("0411  CreateCo = " + this.FlagImageList.Count+" = "+ this.TownCity.FlagId);
         Image flagImage = gameObject.transform.GetChild(1).GetComponent<Image>();
         flagImage.sprite = this.FlagImageList[this.TownCity.FlagId];
         this.InfoText = gameObject.transform.GetChild(2).GetComponent<Text>();

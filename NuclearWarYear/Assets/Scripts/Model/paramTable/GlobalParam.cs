@@ -19,7 +19,7 @@ namespace Assets.Scripts.Model.param
         // id первого лидера-страны
         public static int MinLiderId = 1;
         // id лидера игрока - он всегда остается неизменным и не может быть убит
-        public static int PlayerLiderId = 5;
+        public static int PlayerLiderId = 7;
         public static List<Incident> PlayerStartKitList = new List<Incident>() {
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.Missle),
             new DictionaryEssence().GetIncident(GlobalParam.TypeEvent.HeavyMissle),
@@ -99,14 +99,14 @@ namespace Assets.Scripts.Model.param
 
         public static List<ScenarioLider> ParamLiderList = new List<ScenarioLider>()
         {
-
             new ScenarioLider(1, 1, "Путин", 0, new List<string>(){"Moscow","Peterburg","Vladivostok","Novosibirsk","Sevastopol"}),
             new ScenarioLider(2, 2, "Зеленс", 1, new List<string>(){"Kiev","Odessa","Lvov","Harkov","Nikolaev"}),
             new ScenarioLider(3, 3, "Трамп", 2, new List<string>(){"Vashington","New-York","Los angeles","Chicago","Houston"}),
             new ScenarioLider(4, 4, "Си Цзип", 3, new List<string>(){"Pekin","Shanghai","Chongqing","Beijing","Chengdu"}),
             new ScenarioLider(5, 5, "Макрон", 5, new List < string >() { "Rome", "Konstantinopol", "Alexandria", "Siracuse", "Efes" }),
-            new ScenarioLider(6, 6, "Урсула", 6, new List < string >() { "Moscow", "Peterburg", "Vladivostok", "Novosibirsk", "Sevastopol" }),
-            new ScenarioLider(7, 7, "Сталин", 4, new List < string >() { "Moscow", "Peterburg", "Vladivostok", "Novosibirsk", "Sevastopol" })
+            new ScenarioLider(6, 5, "Урсула", 6, new List < string >() { "Moscow", "Peterburg", "Vladivostok", "Novosibirsk", "Sevastopol" }),
+            new ScenarioLider(7, 5, "Сталин", 4, new List < string >() { "Moscow", "Peterburg", "Vladivostok", "Novosibirsk", "Sevastopol" }),
+            new ScenarioLider(8, 5, "Аноним", 6, new List < string >() { "District 1", "District 2", "District 3", "District 4", "District 5" }),
         };
     }
 }
