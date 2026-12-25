@@ -18,7 +18,7 @@ namespace Assets.Scripts.View
             CountryLider countryLider
             )
         {
-            Debug.Log("0056   Second  = " + countryLider.GetAllWeapon().Count);
+            
 
 
             //CountryLider liderPlayer = _mainModel.GetCurrenFlagPlayer();
@@ -28,8 +28,8 @@ namespace Assets.Scripts.View
             Image image = imageLider.GetComponent<Image>();
             if (image != null)
             {
-                
-
+                Debug.Log("0056   Seco   = " + new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId, 0));
+                Debug.Log("0057  Se    = " + GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId);
                 image.sprite = LiderImageList[
                     new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId, 0)];
             }

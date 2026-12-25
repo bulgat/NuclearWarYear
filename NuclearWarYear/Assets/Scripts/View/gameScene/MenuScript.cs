@@ -174,9 +174,6 @@ public class MenuScript : MonoBehaviour
             Destroy(item);
         }
         this.CardButtonList.Clear();
-        //CardWeapon
-
-        //List<IWeapon> missleList = _mainModel.GetPlayerCardList();
 
         float sizeWidth = (Screen.width/3) / _mainModel.GetPlayerCardList().Count;
 
@@ -404,7 +401,7 @@ public class MenuScript : MonoBehaviour
 
     void ButtonResourceMethod(CountryLider countryLider)
     {
-        Debug.Log("0610   SelectLiderS    "  );
+        Debug.Log("0610   SelectLide     "+ countryLider.Id);
         GameObject CanResPlayer = Instantiate(CanResPlayerPrefabs, new Vector2(100, 100), Quaternion.identity);
         CanResPlayer.transform.parent = panelMain.transform;
         ViewResourcуBase viewResourceMethod = CanResPlayer.GetComponent<ViewResourcуBase>();

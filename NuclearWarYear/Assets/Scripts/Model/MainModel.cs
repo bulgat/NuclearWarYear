@@ -15,8 +15,8 @@ using static Assets.Scripts.Model.param.GlobalParam;
 public class MainModel
 {
 
-	public List<CountryLider> CountryLiderList;
-	public List<GameObject> CountryLiderPropagandaBuildingList;
+	public List<CountryLider> CountryLiderList { get; set; }
+    public List<GameObject> CountryLiderPropagandaBuildingList;
 	public List<CityModel> TownList;
 	private List<CountryLider> FlagIdPlayerList { get; set; }
 	public bool EndGame;
@@ -56,7 +56,7 @@ public class MainModel
 
 			}
 		}
-		this.CurrenPlayer = this.FlagIdPlayerList[0];
+		this.CurrenPlayer = this.CountryLiderList.FirstOrDefault(a=>a.Id == GlobalParam.PlayerLiderId);
 
 		LiderCountryHelper.Init(this.CountryLiderList);
 
@@ -155,7 +155,7 @@ public class MainModel
 	/// </summary>
 	private CommandLider SetPlayerCommand(CountryLider country, TypeEvent nameEvent, GlobalParam.TypeEvent commandType)
 	{
-        Debug.Log("179   com Lid DEAD ROCK  GetDefence  typ  = " + nameEvent+" = "+ commandType);
+        
         CountryLider countryLider = new LiderHelperOne().GetLiderOne(CountryLiderList, country.FlagId);
 
 		CityModel enemyTownCity = this.GetAllTownList().Where(a => a.FlagId != country.FlagId).FirstOrDefault();
@@ -206,7 +206,6 @@ public class MainModel
 		{
 			ApplyActionCommand(commandLider, countryLider, commandType);
 		}
-        Debug.Log("0602    L   ");
         return commandLider;
 	}
 

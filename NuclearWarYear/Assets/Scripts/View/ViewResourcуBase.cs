@@ -19,8 +19,8 @@ namespace Assets.Scripts.View
         }
         public virtual void SetResourceMethodTable(MenuScript menuScript, List<Sprite> LiderImageList, List<Sprite> FlagImageList, CountryLider countryLider)
         {
+            Debug.Log("179   com Lid DEAD ROCK  GetDefence  t   = " );
 
-  
         }
         public virtual void SetMessage(string message)
         {

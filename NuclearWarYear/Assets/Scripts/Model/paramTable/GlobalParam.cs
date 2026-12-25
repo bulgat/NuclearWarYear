@@ -106,7 +106,7 @@ namespace Assets.Scripts.Model.param
             new ScenarioLider(5, 5, "Макрон", 5, new List < string >() { "Rome", "Konstantinopol", "Alexandria", "Siracuse", "Efes" }),
             new ScenarioLider(6, 5, "Урсула", 6, new List < string >() { "Moscow", "Peterburg", "Vladivostok", "Novosibirsk", "Sevastopol" }),
             new ScenarioLider(7, 5, "Сталин", 4, new List < string >() { "Moscow", "Peterburg", "Vladivostok", "Novosibirsk", "Sevastopol" }),
-            new ScenarioLider(8, 5, "Аноним", 6, new List < string >() { "District 1", "District 2", "District 3", "District 4", "District 5" }),
+            new ScenarioLider(8, 5, "Аноним", 8, new List < string >() { "District 1", "District 2", "District 3", "District 4", "District 5" }),
         };
     }
 }
