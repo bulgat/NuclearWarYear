@@ -35,6 +35,8 @@ public class CountryLider
     public int GraphicId { get; }
     public bool MoveMade { private set; get; }
     public int EnergyCard { private set; get; }
+    public int Rating { private set; get; } = 99;
+
     public CountryLider(
         bool player,
         List<Incident> weaponList,

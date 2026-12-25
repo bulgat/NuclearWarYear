@@ -17,7 +17,8 @@ using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCou
 using TMPro;
 public class MenuScript : MonoBehaviour
 {
-    public Text TurnYear;
+    [SerializeField, FormerlySerializedAs("RatingText")]
+    public Text RatingText;
     public TextMeshProUGUI EnergyCard;
     [SerializeField, FormerlySerializedAs("CardWeapon")]
     public GameObject Card;
@@ -895,7 +896,8 @@ public class MenuScript : MonoBehaviour
         }
         DrawTownInfoList();
         UpdateJoystick();
-        TurnYear.text = _mainModel._gameParam.CountYear.ToString();
+        //TurnYear.text = _mainModel._gameParam.CountYear.ToString();
+        RatingText.text = _mainModel.GetCurrenPlayer().Rating.ToString();
     }
     void DrawTownInfoList()
     {
