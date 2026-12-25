@@ -3583,6 +3583,14 @@ MonoBehaviour:
   - {fileID: 335172741, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
   - {fileID: -188661134, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
   - {fileID: 1200183059, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -1528549665, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 1563333275, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -1849552472, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 703004970, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -139617808, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 876197238, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: 1100176842, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
+  - {fileID: -1756050816, guid: 27ec6db20f7c1d44ab48123acd5ea429, type: 3}
   weaponHelp: "\u0441\u043F\u0438\u0441\u043E\u043A \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A
     \u043E\u0440\u0443\u0436\u0438\u044F"
   IconCardList:
