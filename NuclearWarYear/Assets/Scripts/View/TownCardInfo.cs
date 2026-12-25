@@ -23,9 +23,20 @@ public class TownCardInfo : MonoBehaviour
     }
     void Start()
     {
-        Debug.Log("0411  CreateCo = " + this.FlagImageList.Count+" = "+ this.TownCity.FlagId);
         Image flagImage = gameObject.transform.GetChild(1).GetComponent<Image>();
-        flagImage.sprite = this.FlagImageList[this.TownCity.FlagId];
+        if (this.FlagImageList != null
+            && this.TownCity != null
+            && this.TownCity.FlagId >= 0
+            && this.TownCity.FlagId < this.FlagImageList.Count)
+        {
+            flagImage.sprite = this.FlagImageList[this.TownCity.FlagId];
+        }
+        else
+        {
+            Debug.LogError("TownCardInfo: некорректный FlagId=" + (this.TownCity != null ? this.TownCity.FlagId : -1)
+                + " при количестве флагов=" + (this.FlagImageList != null ? this.FlagImageList.Count : 0)
+                + ". Флаг города не установлен.");
+        }
         this.InfoText = gameObject.transform.GetChild(2).GetComponent<Text>();
         this.NameCityText = gameObject.transform.GetChild(3).GetComponent<TMP_Text>();
         gameObject.transform.localScale = new Vector2(UIparam.TownCardSize.x, UIparam.TownCardSize.y);
