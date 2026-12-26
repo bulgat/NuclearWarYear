@@ -18,9 +18,6 @@ namespace Assets.Scripts.Model
             CommandLider commandLiderFortune = null;
             if (turnFinally.Missle)
             {
-
-                Debug.Log("0601 C   GetTarg = " + countryLider .Name+ " = ");
-
                 commandLider = new CommandLider(
                     //GlobalParam.TypeEvent.AttackMissle,
                     new DictionaryEssence().BuildIncident(GlobalParam.TypeEvent.AttackMissle, futureYear),

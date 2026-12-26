@@ -23,6 +23,7 @@ public class ViewCardWeapon : MonoBehaviour, IPointerClickHandler
     private static readonly Color PlayedColor = new Color(1f, 1f, 1f, 0.35f);
 
     public Text Text;
+    public Text TextRating;
     public TextMeshProUGUI TextCost;
     public Image SpriteIcon;
 
@@ -60,6 +61,7 @@ public class ViewCardWeapon : MonoBehaviour, IPointerClickHandler
         }
 
         Text.text = incident.GetName().ToString() + (incident.Damage > 0 ? " Damage: " + incident.Damage : "");
+        TextRating.text = string.Format("Rating: you: {0}, fiend: {1}", incident.LiderRating.OwnRating, incident.LiderRating.FiendRating);
         TextCost.text = incident.Cost.ToString();
 
         var iconCard = gameObject.transform.GetChild(IconCardChildIndex);
@@ -75,23 +77,6 @@ public class ViewCardWeapon : MonoBehaviour, IPointerClickHandler
     /// </summary>
     public void SetPlayed(bool played)
     {
-        /*
-
-        Color color = played ? PlayedColor : Color.white;
-
-        if (Text != null)
-        {
-            Text.color = color;
-        }
-        if (TextCost != null)
-        {
-            TextCost.color = color;
-        }
-        if (SpriteIcon != null)
-        {
-            SpriteIcon.color = color;
-        }
-        */
     }
 
     public void SetCallback(System.Action<Incident> callback)

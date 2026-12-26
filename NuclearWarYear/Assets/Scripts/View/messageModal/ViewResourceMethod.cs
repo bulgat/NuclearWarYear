@@ -29,7 +29,7 @@ namespace Assets.Scripts.View
             if (image != null)
             {
                 Debug.Log("0056   Seco   = " + new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId, 0));
-                Debug.Log("0057  Se    = " + GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId);
+
                 image.sprite = LiderImageList[
                     new ViewLiderHelper().GetNumberSpriteLider(GlobalParam.ParamLiderList.FirstOrDefault(a => a.Id == countryLider.Id).GraphicId, 0)];
             }
@@ -50,6 +50,7 @@ namespace Assets.Scripts.View
  
             SetMessage(
                 " population " + countryLider.GetAllOwnPopulation()
+                + "\n rating " + countryLider.Rating
                 + "\n missle " + countryLider.GetMissleCount()
                 + "\n bomber " + countryLider.GetBomberCount()
                 + "\n defence " + countryLider.GetDefenceWeapon().Count()

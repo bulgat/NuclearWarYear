@@ -18,6 +18,8 @@ public class Incident : Weapon, IWeapon
     public Incident SecondIncident { private set; get; }
     public EventFortuneIncident Fortune { private set; get; }
     public CityModel RainFromCity { private set; get; }
+    public LiderRating LiderRating { private set; get; }
+
     public Incident(
         GlobalParam.TypeEvent name,
         GlobalParam.TypeEvent type,
@@ -28,7 +30,8 @@ public class Incident : Weapon, IWeapon
         EventFortuneIncident fortune,
         string prepareMessage,
         bool mortal,
-        int cost
+        int cost,
+        LiderRating liderRating
         ) 
     {
 		this.Name=name;
@@ -44,6 +47,7 @@ public class Incident : Weapon, IWeapon
         this.UnicalId = DictionaryEssence.GetUnicalId();
         this.Mortal = mortal;
         this.Cost = cost;
+        this.LiderRating = liderRating;
      }
     public int MutationDamage()
     {

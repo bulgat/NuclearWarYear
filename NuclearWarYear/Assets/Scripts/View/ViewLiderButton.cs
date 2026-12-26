@@ -92,7 +92,6 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
             return;
         }
 
-        
         CircleReadyAttack(lider);
 
         CountryLider countryLider = _mainModel.CountryLiderList.FirstOrDefault(a=>a.FlagId == lider.FlagId);
@@ -113,19 +112,12 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
             imageMood = 7;
         }
 
-        
         RenderLider(imageMood, countryLider.Id);
-
 
         RenderFlag(countryLider.GetIndexLider());
 
-
-
-
         RenderName(this.Lider.Name +  " (" + this.Lider.GetAllOwnPopulation() + ")");
-
-
-
+        RenderRating(this.Lider.Rating.ToString());
 
         if (this.IconCardList != null)
         {
@@ -146,8 +138,15 @@ public class ViewLiderButton : MonoBehaviour, IPointerEnterHandler
     }
     private void RenderName(string name)
     {
+        
+        Debug.Log("0605 cidentComma =   na  = " + GetComponentsInChildren<UnityEngine.UI.Text>()[1]);
         GetComponentInChildren<UnityEngine.UI.Text>().text = name;
+        
     }
+    private void RenderRating(string name) {
+        GetComponentsInChildren<UnityEngine.UI.Text>()[1].text = "rating: " + name;
+    }
+
 
     public void OnPointerEnter(PointerEventData eventData)
     {

@@ -405,6 +405,7 @@
 "Assets/Scripts/Model/createCommand/SwichFullCommand.cs"
 "Assets/Scripts/Model/DamagePopulationHelper.cs"
 "Assets/Scripts/Model/lider/LiderHelper.cs"
+"Assets/Scripts/Model/lider/LiderRating.cs"
 "Assets/Scripts/Model/lider/LiveLider.cs"
 "Assets/Scripts/Model/MainModel.cs"
 "Assets/Scripts/Model/ModGameEngine.cs"

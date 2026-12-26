@@ -35,7 +35,7 @@ public class CountryLider
     public int GraphicId { get; }
     public bool MoveMade { private set; get; }
     public int EnergyCard { private set; get; }
-    public int Rating { private set; get; } = 99;
+    public int Rating { private set; get; } = 0;
 
     public CountryLider(
         bool player,
@@ -249,5 +249,9 @@ public class CountryLider
     public void TurnRefresh()
     {
         EnergyCard += 1;
+    }
+    public void ChangeRating(int value)
+    {
+        Rating += value;
     }
 }

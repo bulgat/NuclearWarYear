@@ -49,7 +49,7 @@ public class CommandLider
         _year = Year;
         if (secondIncident != null)
         {
-            Debug.Log("0603   SelectLiderScene   нельзя выбра  лидер "  + Lider.Name+" = "+ secondIncident.Name);
+            
             if (secondIncident.Name== GlobalParam.TypeEvent.Drone)
             {
                 this.IncidentCommand.SetMessage("От массовых атак дронами население {0} уменьшилось на ");

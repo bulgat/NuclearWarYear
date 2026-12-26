@@ -86,7 +86,6 @@ public class MenuScript : MonoBehaviour
     public Text TextTypeWriter;
 
     float NuclearMapLeftX = 2.5f;
-
     float NuclearMapTopY = -1.2f;
 
     private List<GameObject> CardButtonList;
@@ -508,7 +507,7 @@ public class MenuScript : MonoBehaviour
         // население, поэтому обычный поток исполнения для неё пропускаем.
         if (incident != null && incident.GetName() == GlobalParam.TypeEvent.Hacker)
         {
-            Debug.Log("0609  - FIEND Command  tDamagePo GetNameFiendLid   = " + incident.GetName());
+            Debug.Log("0609  - FIEND Comman DamagePo GetNameFiendLid   = " + incident.GetName());
             ButtonResourceMethod(_mainModel.GetCurrenPlayer().FiendLider);
             yield break;
         }

@@ -24,9 +24,7 @@ namespace Assets.Scripts.Model
 
             if (commandLider != null)
             {
-
                 //Enemy lider.
-
                 TurnEventExecute commandIncidentName = GlobalParam.MessageDictionary[incident.Name];
 
                 TurnEventExecute turnEventExecute = GlobalParam.MessageDictionary[incident.Name];
@@ -62,8 +60,11 @@ namespace Assets.Scripts.Model
                    "Бомбардировщики сбиты", 
                    false);
             }
-            
-            Debug.Log("0703 cidentComma =   name = "+ incident.PopulationEvent);
+            lider.ChangeRating( incident.LiderRating.OwnRating);
+            Debug.Log("0603   SelectLiderScene   нельзя в    лидер   = "  );
+ 
+            lider.FiendLider.ChangeRating(incident.LiderRating.FiendRating);
+         
             if (incident.PopulationEvent == null)
             {
 
